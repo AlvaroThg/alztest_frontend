@@ -569,16 +569,6 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Transcripción */}
-              {result.text_en && (
-                <div>
-                  <p className="text-base font-semibold text-on-surface">Transcripción (inglés)</p>
-                  <div className="mt-2.5 rounded-lg border border-outline-variant bg-surface-low p-4">
-                    <p className="text-body leading-relaxed text-on-surface-variant">{result.text_en}</p>
-                  </div>
-                </div>
-              )}
-
               {/* Biomarcadores */}
               <details className="group" open>
                 <summary className="flex cursor-pointer list-none items-center gap-2 text-base font-semibold text-on-surface">

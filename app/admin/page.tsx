@@ -292,7 +292,7 @@ export default function AdminPage() {
                   <div>
                     <p className="text-sm font-medium text-zinc-500">Features</p>
                     <div className="mt-1 flex flex-wrap gap-1.5">
-                      {modelInfo.features.map((feature) => (
+                      {(modelInfo.features ?? []).map((feature) => (
                         <span
                           key={feature}
                           className="rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-700"
@@ -330,7 +330,7 @@ export default function AdminPage() {
               </div>
               <div className="p-5">
                 <div className="flex items-end gap-1 h-32">
-                  {stats.over_time_last_30_days.map((item) => (
+                  {(stats?.over_time_last_30_days ?? []).map((item) => (
                     <div key={item.date} className="flex-1 flex flex-col items-center justify-end h-full">
                       <div
                         className="w-full bg-teal-700 rounded-t min-h-[2px]"
@@ -340,7 +340,7 @@ export default function AdminPage() {
                   ))}
                 </div>
                 <div className="mt-2 flex gap-1">
-                  {stats.over_time_last_30_days.map((item) => (
+                  {(stats?.over_time_last_30_days ?? []).map((item) => (
                     <div key={item.date} className="flex-1 text-center">
                       <span className="text-[10px] text-zinc-500">{item.date.slice(5)}</span>
                     </div>
@@ -370,7 +370,7 @@ export default function AdminPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {predictions.items.map((item) => (
+                    {(predictions?.items ?? []).map((item) => (
                       <tr key={item.id} className="border-b border-zinc-100">
                         <td className="px-4 py-3 text-zinc-600">
                           {new Date(item.created_at).toLocaleDateString("es")}

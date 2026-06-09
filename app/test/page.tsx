@@ -306,27 +306,25 @@ export default function Home() {
               <h2 className="text-title text-on-surface">Describa la imagen</h2>
             </div>
           </div>
-          <div className="grid gap-6 p-6 lg:grid-cols-2">
-            <div>
-              {!imageError ? (
-                <img
-                  src="/images/cookie-theft.png"
-                  alt="Cookie Theft Picture"
-                  className="w-full rounded-lg border border-outline-variant"
-                  onError={() => setImageError(true)}
-                />
-              ) : (
-                <div className="flex h-64 items-center justify-center rounded-lg border-2 border-dashed border-outline-variant bg-surface-low">
-                  <div className="text-center">
-                    <p className="text-body font-semibold text-on-surface">Imagen Cookie Theft</p>
-                    <p className="text-sm text-on-surface-variant">La imagen no está disponible</p>
-                  </div>
+          <div className="flex flex-col gap-6 p-6">
+            {!imageError ? (
+              <img
+                src="/images/cookie-theft.png"
+                alt="Cookie Theft Picture"
+                className="w-full rounded-lg border border-outline-variant bg-surface-lowest"
+                onError={() => setImageError(true)}
+              />
+            ) : (
+              <div className="flex h-80 items-center justify-center rounded-lg border-2 border-dashed border-outline-variant bg-surface-low">
+                <div className="text-center">
+                  <p className="text-body font-semibold text-on-surface">Imagen Cookie Theft</p>
+                  <p className="text-sm text-on-surface-variant">La imagen no está disponible</p>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
             <div className="rounded-lg border border-outline-variant bg-surface-low p-6">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-secondary">Preguntas guía</h3>
-              <ul className="mt-4 space-y-3.5 text-body text-on-surface">
+              <ul className="mt-4 grid gap-x-8 gap-y-3.5 text-body text-on-surface sm:grid-cols-2">
                 {[
                   "¿Qué está pasando en esta imagen?",
                   "¿Qué personas ves?",

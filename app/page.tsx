@@ -219,14 +219,17 @@ export default function Home() {
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
 
         <header className="rounded-lg border border-zinc-900 bg-zinc-950 px-6 py-6 shadow-sm">
-          <Image
-            src="/logo-full.png"
-            alt="CogniScan"
-            width={280}
-            height={80}
-            className="h-auto w-64 sm:w-72"
-            priority
-          />
+          <div className="flex items-center gap-3">
+            <Image
+              src="/logo.png"
+              alt="CogniScan"
+              width={48}
+              height={48}
+              className="h-12 w-auto"
+              priority
+            />
+            <h1 className="text-2xl font-semibold text-white sm:text-3xl">CogniScan</h1>
+          </div>
           <p className="mt-3 text-sm text-zinc-400">Detección de deterioro cognitivo mediante análisis del habla</p>
         </header>
 

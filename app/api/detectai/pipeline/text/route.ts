@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const apiUrl =
-  process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const detectaiApiUrl =
+  process.env.DETECTAI_API_URL ?? "http://localhost:8988";
 
 export async function POST(request: NextRequest) {
   const payload = await request.json();
@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
   const timeout = setTimeout(() => controller.abort(), 120000);
 
   try {
-    const response = await fetch(`${apiUrl}/predict/emotion`, {
+    const response = await fetch(`${detectaiApiUrl}/pipeline/text`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const message =
       error instanceof Error && error.name === "AbortError"
-        ? "El analisis tardo mas de 120 segundos. El modelo puede seguir cargando en el backend; intenta de nuevo."
+        ? "El análisis tardó más de 120 segundos. Intenta de nuevo."
         : error instanceof Error
           ? error.message
           : "No se pudo conectar con el backend.";

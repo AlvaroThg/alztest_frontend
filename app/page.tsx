@@ -1,652 +1,198 @@
-"use client";
-
 import Image from "next/image";
-import { useState, useRef } from "react";
+import Link from "next/link";
 
-export default function Home() {
-  const [edad, setEdad] = useState<number | "">(65);
-  const [generoFem, setGeneroFem] = useState(0);
-  const [imageError, setImageError] = useState(false);
-  const [inputMode, setInputMode] = useState<"audio" | "text">("audio");
+const biomarcadores = [
+  { k: "TTR", d: "Type-Token Ratio — diversidad léxica del discurso" },
+  { k: "MLU", d: "Mean Length of Utterance — longitud media del enunciado" },
+  { k: "Pausas", d: "Frecuencia de pausas y disfluencias en el habla" },
+  { k: "Densidad semántica", d: "Riqueza de contenido informativo" },
+];
 
-  const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
-  const [audioUrl, setAudioUrl] = useState("");
-  const [audioBase64, setAudioBase64] = useState("");
-  const [audioFormat, setAudioFormat] = useState("wav");
-  const [isRecording, setIsRecording] = useState(false);
-  const [recordingTime, setRecordingTime] = useState(0);
+const pasos = [
+  {
+    n: 1,
+    t: "Describir la imagen",
+    d: "El paciente observa la lámina «Cookie Theft» y describe en voz alta lo que sucede.",
+  },
+  {
+    n: 2,
+    t: "Análisis del lenguaje",
+    d: "El sistema transcribe el habla y extrae biomarcadores lingüísticos validados.",
+  },
+  {
+    n: 3,
+    t: "Estimación de riesgo",
+    d: "Se calcula una probabilidad de riesgo de deterioro cognitivo como apoyo a la evaluación clínica.",
+  },
+];
 
-  const [inputText, setInputText] = useState("");
+const publico = [
+  {
+    t: "Profesionales de la salud",
+    d: "Neurólogos, geriatras, neuropsicólogos y fonoaudiólogos en consultorio.",
+  },
+  {
+    t: "Centros y servicios",
+    d: "Atención primaria, residencias geriátricas e investigación clínica.",
+  },
+  {
+    t: "Pacientes en evaluación",
+    d: "Adultos mayores (60+) con sospecha de deterioro cognitivo leve o en seguimiento longitudinal.",
+  },
+];
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [result, setResult] = useState<{
-    text_en: string;
-    features: { ttr: number; mlu: number; pausas: number; densidad_semantica: number };
-    prediction: number;
-    result: string;
-    probability: number;
-  } | null>(null);
-  const [error, setError] = useState("");
-
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  const formatTime = (seconds: number) => {
-    const m = Math.floor(seconds / 60).toString().padStart(2, "0");
-    const s = (seconds % 60).toString().padStart(2, "0");
-    return `${m}:${s}`;
-  };
-
-  const startRecording = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mediaRecorder = new MediaRecorder(stream);
-      mediaRecorderRef.current = mediaRecorder;
-      chunksRef.current = [];
-
-      mediaRecorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunksRef.current.push(e.data);
-      };
-
-      mediaRecorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: "audio/webm" });
-        const url = URL.createObjectURL(blob);
-        setAudioBlob(blob);
-        setAudioUrl(url);
-        setAudioFormat("webm");
-
-        console.log("🎵 Audio blob creado:", {
-          size: blob.size,
-          type: blob.type,
-        });
-
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          const base64 = (reader.result as string).split(",")[1];
-          setAudioBase64(base64);
-          console.log("✅ Base64 extraído:", {
-            length: base64.length,
-            preview: base64.substring(0, 50) + "...",
-          });
-        };
-        reader.readAsDataURL(blob);
-
-        stream.getTracks().forEach((track) => track.stop());
-      };
-
-      mediaRecorder.start();
-      setIsRecording(true);
-      setRecordingTime(0);
-      timerRef.current = setInterval(() => {
-        setRecordingTime((t) => t + 1);
-      }, 1000);
-    } catch {
-      setError("No se pudo acceder al micrófono. Verifique los permisos.");
-    }
-  };
-
-  const stopRecording = () => {
-    mediaRecorderRef.current?.stop();
-    setIsRecording(false);
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-  };
-
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const url = URL.createObjectURL(file);
-    setAudioBlob(file);
-    setAudioUrl(url);
-
-    const ext = file.name.split(".").pop() ?? "wav";
-    setAudioFormat(ext);
-
-    console.log("📁 Archivo subido:", {
-      name: file.name,
-      size: file.size,
-      type: file.type,
-      format: ext,
-    });
-
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const base64 = (reader.result as string).split(",")[1];
-      setAudioBase64(base64);
-      console.log("✅ Base64 del archivo:", {
-        length: base64.length,
-        preview: base64.substring(0, 50) + "...",
-      });
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const clearAudio = () => {
-    if (audioUrl) URL.revokeObjectURL(audioUrl);
-    setAudioBlob(null);
-    setAudioUrl("");
-    setAudioBase64("");
-    setAudioFormat("wav");
-    setRecordingTime(0);
-  };
-
-  const canAnalyze = () => {
-    if (inputMode === "audio") {
-      return audioBase64 !== "";
-    }
-    return inputText.trim().length > 0;
-  };
-
-  const analyze = async () => {
-    setIsLoading(true);
-    setError("");
-    setResult(null);
-
-    try {
-      let endpoint = "";
-      let payload = {};
-
-      if (inputMode === "audio") {
-        if (!audioBase64) {
-          throw new Error("Grabe o suba un audio primero.");
-        }
-        if (edad === "" || edad < 0 || edad > 120) {
-          throw new Error("Ingrese una edad válida (0-120).");
-        }
-        endpoint = "/api/detectai/pipeline";
-        payload = {
-          edad,
-          genero_fem: generoFem,
-          audio_base64: audioBase64,
-          audio_format: audioFormat,
-        };
-        console.log("📤 Enviando audio al backend:", {
-          endpoint,
-          edad,
-          genero_fem: generoFem,
-          audio_format: audioFormat,
-          audio_base64_length: audioBase64.length,
-          audio_base64_preview: audioBase64.substring(0, 50) + "...",
-        });
-      } else {
-        if (!inputText.trim()) {
-          throw new Error("Escriba una descripción primero.");
-        }
-        if (edad === "" || edad < 0 || edad > 120) {
-          throw new Error("Ingrese una edad válida (0-120).");
-        }
-        endpoint = "/api/detectai/pipeline/text";
-        payload = {
-          edad,
-          genero_fem: generoFem,
-          text_es: inputText,
-        };
-      }
-
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      console.log("📥 Respuesta del backend:", {
-        status: response.status,
-        statusText: response.statusText,
-        ok: response.ok,
-      });
-
-      if (!response.ok) {
-        const errorData = (await response.json().catch(() => null)) as { detail?: string } | null;
-        console.error("❌ Error del backend:", errorData);
-        throw new Error(errorData?.detail ?? "No se pudo completar el análisis.");
-      }
-
-      const data = await response.json();
-      setResult(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Error inesperado.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const isRisk = result?.result === "Riesgo de Deterioro Cognitivo";
-
+export default function Landing() {
   return (
-    <main className="mx-auto w-full max-w-[820px] px-6 py-10 lg:px-8 lg:py-14">
-      <div className="flex flex-col gap-8">
+    <main className="mx-auto w-full max-w-[1000px] px-6 py-12 lg:px-8 lg:py-16">
+      <div className="flex flex-col gap-16">
 
         {/* Hero */}
-        <header className="text-center">
+        <section className="flex flex-col items-center text-center">
           <Image
             src="/logo.png"
             alt="CogniScan"
-            width={64}
-            height={64}
-            className="mx-auto h-16 w-auto"
+            width={96}
+            height={96}
+            className="h-24 w-auto"
             priority
           />
-          <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-secondary-container px-4 py-1.5 text-sm font-semibold text-on-secondary-container">
+          <span className="mt-7 inline-flex items-center gap-2 rounded-full bg-secondary-container px-4 py-1.5 text-sm font-semibold text-on-secondary-container">
             <span className="size-2 rounded-full bg-secondary" />
-            Evaluación cognitiva
+            Screening cognitivo asistido
           </span>
-          <h1 className="mt-5 text-headline text-primary">
-            Análisis del habla CogniScan
+          <h1 className="mt-6 max-w-2xl text-display text-primary">
+            Detección temprana del deterioro cognitivo
           </h1>
-          <p className="mx-auto mt-3 max-w-xl text-body text-on-surface-variant">
-            Una evaluación guiada para la detección temprana de deterioro
-            cognitivo. Complete cada paso con calma.
+          <p className="mt-5 max-w-xl text-body-lg text-on-surface-variant">
+            Una herramienta de apoyo clínico que analiza el habla del paciente
+            para identificar señales tempranas de deterioro cognitivo, con calma
+            y sin sobresaltos.
           </p>
-        </header>
+          <Link
+            href="/test"
+            className="mt-9 flex h-16 items-center justify-center gap-3 rounded-xl bg-secondary px-9 text-body font-semibold text-on-secondary shadow-[var(--shadow-clinical)] transition hover:brightness-110 active:scale-[0.99]"
+          >
+            Iniciar evaluación
+            <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14" />
+              <path d="M13 6l6 6-6 6" />
+            </svg>
+          </Link>
+          <p className="mt-4 text-sm text-on-surface-variant">
+            Uso profesional · No constituye un diagnóstico
+          </p>
+        </section>
 
-        {/* Paso 1 — Datos demográficos */}
-        <section className="rounded-xl border border-outline-variant bg-surface-lowest shadow-[var(--shadow-clinical)]">
-          <div className="flex items-center gap-4 border-b border-outline-variant/70 px-6 py-5">
-            <StepBadge n={1} />
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-secondary">Paso 1</p>
-              <h2 className="text-title text-on-surface">Datos demográficos</h2>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-8 p-6">
-            <label className="flex flex-col gap-2.5">
-              <span className="text-base font-semibold text-on-surface">Edad <span className="font-normal text-on-surface-variant">(0–120)</span></span>
-              <input
-                className="h-14 w-36 rounded-lg border border-outline-variant bg-surface-low px-4 text-body text-on-surface outline-none transition focus:border-secondary focus:bg-surface-lowest focus:ring-4 focus:ring-secondary/15"
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                value={edad}
-                onChange={(e) => {
-                  const val = e.target.value.replace(/\D/g, "");
-                  setEdad(val === "" ? "" : Math.min(120, Number(val)));
-                }}
-              />
-            </label>
-            <fieldset className="flex flex-col gap-2.5">
-              <legend className="mb-2.5 text-base font-semibold text-on-surface">Género</legend>
-              <div className="flex flex-wrap gap-3">
-                {[
-                  { label: "Masculino", val: 0 },
-                  { label: "Femenino", val: 1 },
-                ].map((opt) => (
-                  <label
-                    key={opt.val}
-                    className={
-                      generoFem === opt.val
-                        ? "flex h-14 cursor-pointer items-center gap-3 rounded-lg border-2 border-secondary bg-secondary-container/40 px-5 text-body font-medium text-on-surface transition"
-                        : "flex h-14 cursor-pointer items-center gap-3 rounded-lg border border-outline-variant bg-surface-lowest px-5 text-body font-medium text-on-surface-variant transition hover:border-outline"
-                    }
-                  >
-                    <input
-                      type="radio"
-                      name="genero"
-                      checked={generoFem === opt.val}
-                      onChange={() => setGeneroFem(opt.val)}
-                      className="size-6 accent-secondary"
-                    />
-                    {opt.label}
-                  </label>
-                ))}
+        {/* Qué es */}
+        <section className="rounded-xl border border-outline-variant bg-surface-lowest p-8 shadow-[var(--shadow-clinical)] lg:p-10">
+          <p className="text-sm font-semibold uppercase tracking-wide text-secondary">Qué es</p>
+          <h2 className="mt-2 text-headline text-on-surface">Análisis del habla como biomarcador</h2>
+          <p className="mt-5 max-w-3xl text-body-lg text-on-surface-variant">
+            El paciente describe la lámina «Cookie Theft», una prueba clínica
+            estándar del <span className="font-medium text-on-surface">Boston Diagnostic Aphasia Examination</span>.
+            CogniScan analiza biomarcadores del lenguaje para estimar el riesgo
+            de deterioro cognitivo, ofreciendo un dato objetivo y reproducible
+            como apoyo a la evaluación del profesional.
+          </p>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
+            {biomarcadores.map((b) => (
+              <div key={b.k} className="rounded-lg border border-outline-variant bg-surface-low p-5">
+                <p className="text-title text-primary">{b.k}</p>
+                <p className="mt-1 text-body text-on-surface-variant">{b.d}</p>
               </div>
-            </fieldset>
+            ))}
           </div>
         </section>
 
-        {/* Paso 2 — Describa la imagen */}
-        <section className="rounded-xl border border-outline-variant bg-surface-lowest shadow-[var(--shadow-clinical)]">
-          <div className="flex items-center gap-4 border-b border-outline-variant/70 px-6 py-5">
-            <StepBadge n={2} />
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-secondary">Paso 2</p>
-              <h2 className="text-title text-on-surface">Describa la imagen</h2>
-            </div>
+        {/* Cómo funciona */}
+        <section>
+          <div className="text-center">
+            <p className="text-sm font-semibold uppercase tracking-wide text-secondary">Cómo funciona</p>
+            <h2 className="mt-2 text-headline text-on-surface">Tres pasos, una sesión</h2>
           </div>
-          <div className="grid gap-6 p-6 lg:grid-cols-2">
-            <div>
-              {!imageError ? (
-                <img
-                  src="/images/cookie-theft.png"
-                  alt="Cookie Theft Picture"
-                  className="w-full rounded-lg border border-outline-variant"
-                  onError={() => setImageError(true)}
-                />
-              ) : (
-                <div className="flex h-64 items-center justify-center rounded-lg border-2 border-dashed border-outline-variant bg-surface-low">
-                  <div className="text-center">
-                    <p className="text-body font-semibold text-on-surface">Imagen Cookie Theft</p>
-                    <p className="text-sm text-on-surface-variant">La imagen no está disponible</p>
-                  </div>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {pasos.map((p) => (
+              <div key={p.n} className="flex flex-col rounded-xl border border-outline-variant bg-surface-lowest p-6 shadow-[var(--shadow-clinical)]">
+                <span className="flex size-12 items-center justify-center rounded-full bg-primary text-body font-semibold text-on-primary">
+                  {p.n}
+                </span>
+                <h3 className="mt-5 text-title text-on-surface">{p.t}</h3>
+                <p className="mt-2 text-body text-on-surface-variant">{p.d}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Público objetivo */}
+        <section className="rounded-xl border border-outline-variant bg-surface-lowest p-8 shadow-[var(--shadow-clinical)] lg:p-10">
+          <p className="text-sm font-semibold uppercase tracking-wide text-secondary">Para quién es</p>
+          <h2 className="mt-2 text-headline text-on-surface">Una herramienta para el profesional</h2>
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
+            {publico.map((p) => (
+              <div key={p.t}>
+                <div className="flex size-11 items-center justify-center rounded-lg bg-secondary-container text-on-secondary-container">
+                  <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  </svg>
                 </div>
-              )}
-            </div>
-            <div className="rounded-lg border border-outline-variant bg-surface-low p-6">
-              <h3 className="text-sm font-semibold uppercase tracking-wide text-secondary">Preguntas guía</h3>
-              <ul className="mt-4 space-y-3.5 text-body text-on-surface">
-                {[
-                  "¿Qué está pasando en esta imagen?",
-                  "¿Qué personas ves?",
-                  "¿Qué está haciendo cada una?",
-                  "¿Qué objetos puedes identificar?",
-                  "¿Hay algo inusual sucediendo?",
-                ].map((q) => (
-                  <li key={q} className="flex items-start gap-3">
-                    <span className="mt-2 block size-2 shrink-0 rounded-full bg-secondary" />
-                    {q}
-                  </li>
-                ))}
+                <h3 className="mt-4 text-title text-on-surface">{p.t}</h3>
+                <p className="mt-2 text-body text-on-surface-variant">{p.d}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Importante / disclaimer */}
+        <section className="rounded-xl border border-tertiary-container bg-tertiary-container/30 p-8 lg:p-10">
+          <div className="flex items-start gap-4">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-tertiary-container text-on-tertiary-container">
+              <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" />
+              </svg>
+            </span>
+            <div>
+              <h2 className="text-title text-on-surface">Importante</h2>
+              <ul className="mt-4 space-y-3 text-body text-on-surface-variant">
+                <li className="flex items-start gap-3">
+                  <span className="mt-2.5 block size-1.5 shrink-0 rounded-full bg-on-surface-variant" />
+                  No es una herramienta de autodiagnóstico.
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="mt-2.5 block size-1.5 shrink-0 rounded-full bg-on-surface-variant" />
+                  No reemplaza una evaluación clínica completa.
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="mt-2.5 block size-1.5 shrink-0 rounded-full bg-on-surface-variant" />
+                  No es un producto de consumo masivo; su uso es profesional.
+                </li>
               </ul>
             </div>
           </div>
         </section>
 
-        {/* Paso 3 — Capture su descripción */}
-        <section className="rounded-xl border border-outline-variant bg-surface-lowest shadow-[var(--shadow-clinical)]">
-          <div className="flex items-center gap-4 border-b border-outline-variant/70 px-6 py-5">
-            <StepBadge n={3} />
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-secondary">Paso 3</p>
-              <h2 className="text-title text-on-surface">Capture su descripción</h2>
-            </div>
-          </div>
-          <div className="flex flex-col gap-6 p-6">
-            <div className="inline-flex w-full gap-1 rounded-lg bg-surface-container p-1 sm:w-auto sm:self-start">
-              <button
-                type="button"
-                className={
-                  inputMode === "audio"
-                    ? "flex h-12 flex-1 items-center justify-center gap-2 rounded-md bg-surface-lowest px-6 text-base font-semibold text-primary shadow-sm transition"
-                    : "flex h-12 flex-1 items-center justify-center gap-2 rounded-md px-6 text-base font-semibold text-on-surface-variant transition hover:text-on-surface"
-                }
-                onClick={() => setInputMode("audio")}
-              >
-                Grabar audio
-              </button>
-              <button
-                type="button"
-                className={
-                  inputMode === "text"
-                    ? "flex h-12 flex-1 items-center justify-center gap-2 rounded-md bg-surface-lowest px-6 text-base font-semibold text-primary shadow-sm transition"
-                    : "flex h-12 flex-1 items-center justify-center gap-2 rounded-md px-6 text-base font-semibold text-on-surface-variant transition hover:text-on-surface"
-                }
-                onClick={() => setInputMode("text")}
-              >
-                Escribir texto
-              </button>
-            </div>
-
-            {inputMode === "audio" && (
-              <div className="space-y-4">
-                {!audioBlob && !isRecording && (
-                  <div className="flex flex-wrap items-center gap-4">
-                    <button
-                      type="button"
-                      className="flex h-16 items-center gap-3 rounded-full bg-secondary pl-5 pr-7 text-on-secondary shadow-[var(--shadow-clinical)] transition hover:brightness-110 active:scale-[0.98]"
-                      onClick={startRecording}
-                    >
-                      <span className="flex size-10 items-center justify-center rounded-full bg-white/15">
-                        <svg className="size-6" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
-                          <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
-                        </svg>
-                      </span>
-                      <span className="text-body font-semibold">Grabar</span>
-                    </button>
-                    <label className="flex h-16 cursor-pointer items-center gap-3 rounded-lg border-2 border-dashed border-outline-variant bg-surface-low px-6 text-base font-medium text-on-surface-variant transition hover:border-secondary hover:bg-secondary-container/30 hover:text-on-surface">
-                      <svg className="size-6 text-on-surface-variant" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-                        <polyline points="17 8 12 3 7 8" />
-                        <line x1="12" y1="3" x2="12" y2="15" />
-                      </svg>
-                      Subir archivo
-                      <input
-                        type="file"
-                        accept="audio/*"
-                        className="hidden"
-                        onChange={handleFileUpload}
-                      />
-                    </label>
-                  </div>
-                )}
-
-                {isRecording && (
-                  <div className="flex items-center gap-4 rounded-lg border border-error/30 bg-error-container/40 p-4">
-                    <button
-                      type="button"
-                      className="flex size-16 shrink-0 items-center justify-center rounded-full bg-error text-on-error shadow-[var(--shadow-clinical)] transition hover:brightness-110 active:scale-[0.98]"
-                      onClick={stopRecording}
-                    >
-                      <svg className="size-7" viewBox="0 0 24 24" fill="currentColor">
-                        <rect x="6" y="6" width="4" height="12" rx="1" />
-                        <rect x="14" y="6" width="4" height="12" rx="1" />
-                      </svg>
-                    </button>
-                    <span className="flex items-center gap-2.5 text-body font-semibold text-error">
-                      <span className="size-3 animate-pulse rounded-full bg-error" />
-                      Grabando… {formatTime(recordingTime)}
-                    </span>
-                  </div>
-                )}
-
-                {audioBlob && (
-                  <div className="flex flex-col gap-4 rounded-lg border border-outline-variant bg-surface-low p-4">
-                    <audio controls src={audioUrl} className="w-full" />
-                    <button
-                      type="button"
-                      className="h-12 self-start rounded-lg border border-outline-variant bg-surface-lowest px-5 text-base font-semibold text-on-surface-variant transition hover:border-outline hover:text-on-surface"
-                      onClick={clearAudio}
-                    >
-                      Limpiar
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {inputMode === "text" && (
-              <textarea
-                className="min-h-44 rounded-lg border border-outline-variant bg-surface-low px-4 py-3.5 text-body leading-relaxed text-on-surface outline-none transition focus:border-secondary focus:bg-surface-lowest focus:ring-4 focus:ring-secondary/15"
-                placeholder="Escriba su descripción en español…"
-                value={inputText}
-                onChange={(e) => setInputText(e.target.value)}
-              />
-            )}
-          </div>
-        </section>
-
-        {/* CTA */}
-        <button
-          type="button"
-          className="flex h-16 w-full items-center justify-center gap-3 rounded-xl bg-secondary px-6 text-body font-semibold text-on-secondary shadow-[var(--shadow-clinical)] transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-surface-dim disabled:text-on-surface-variant disabled:shadow-none"
-          disabled={!canAnalyze() || isLoading}
-          onClick={analyze}
-        >
-          {isLoading ? (
-            <>
-              <span className="size-5 animate-spin rounded-full border-2 border-on-secondary/40 border-t-on-secondary" />
-              Analizando…
-            </>
-          ) : (
-            <>
-              Analizar
-              <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M5 12h14" />
-                <path d="M13 6l6 6-6 6" />
-              </svg>
-            </>
-          )}
-        </button>
-
-        {/* Skeleton loading */}
-        {isLoading && (
-          <section className="rounded-xl border border-outline-variant bg-surface-lowest p-6 shadow-[var(--shadow-clinical)]">
-            <div className="flex flex-col gap-6">
-              <div className="skeleton h-5 w-40" />
-              <div className="space-y-2.5">
-                <div className="skeleton h-4 w-full" />
-                <div className="skeleton h-4 w-11/12" />
-                <div className="skeleton h-4 w-4/5" />
-              </div>
-              <div className="skeleton h-12 w-64 rounded-lg" />
-              <div className="skeleton h-3 w-full rounded-full" />
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                {[0, 1, 2, 3].map((i) => (
-                  <div key={i} className="skeleton h-24 rounded-lg" />
-                ))}
-              </div>
-              <p className="text-center text-base font-medium text-on-surface-variant">
-                Procesando la descripción…
-              </p>
-            </div>
-          </section>
-        )}
-
-        {/* Resultados */}
-        {result && (
-          <section className="animate-rise overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest shadow-[var(--shadow-clinical-lg)]">
-            <div className="flex items-center gap-4 border-b border-outline-variant/70 px-6 py-5">
-              <StepBadge n={4} done />
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-wide text-secondary">Resultados</p>
-                <h2 className="text-title text-on-surface">Informe de la evaluación</h2>
-              </div>
-            </div>
-            <div className="flex flex-col gap-8 p-6">
-
-              {/* Veredicto */}
-              <div
-                className={
-                  isRisk
-                    ? "flex items-center gap-4 rounded-lg border border-error/30 bg-error-container/50 p-5"
-                    : "flex items-center gap-4 rounded-lg border border-secondary/30 bg-secondary-container/40 p-5"
-                }
-              >
-                <span
-                  className={
-                    isRisk
-                      ? "flex size-12 shrink-0 items-center justify-center rounded-full bg-error text-on-error"
-                      : "flex size-12 shrink-0 items-center justify-center rounded-full bg-secondary text-on-secondary"
-                  }
-                >
-                  {isRisk ? (
-                    <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M12 9v4" /><path d="M12 17h.01" />
-                      <path d="M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
-                    </svg>
-                  ) : (
-                    <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M20 6 9 17l-5-5" />
-                    </svg>
-                  )}
-                </span>
-                <div>
-                  <p className="text-sm font-medium text-on-surface-variant">Resultado</p>
-                  <p className={isRisk ? "text-title text-on-error-container" : "text-title text-on-secondary-container"}>
-                    {result.result}
-                  </p>
-                </div>
-              </div>
-
-              {/* Probabilidad */}
-              <div>
-                <div className="flex items-end justify-between">
-                  <p className="text-base font-semibold text-on-surface">Probabilidad</p>
-                  <p className="text-display text-primary leading-none">
-                    {(result.probability * 100).toFixed(1)}<span className="text-title text-on-surface-variant">%</span>
-                  </p>
-                </div>
-                <div className="mt-3 h-3.5 w-full overflow-hidden rounded-full bg-surface-container">
-                  <div
-                    className={
-                      isRisk
-                        ? "h-full rounded-full bg-error transition-all duration-700"
-                        : "h-full rounded-full bg-secondary transition-all duration-700"
-                    }
-                    style={{ width: `${result.probability * 100}%` }}
-                  />
-                </div>
-              </div>
-
-              {/* Transcripción */}
-              {result.text_en && (
-                <div>
-                  <p className="text-base font-semibold text-on-surface">Transcripción (inglés)</p>
-                  <div className="mt-2.5 rounded-lg border border-outline-variant bg-surface-low p-4">
-                    <p className="text-body leading-relaxed text-on-surface-variant">{result.text_en}</p>
-                  </div>
-                </div>
-              )}
-
-              {/* Biomarcadores */}
-              <details className="group" open>
-                <summary className="flex cursor-pointer list-none items-center gap-2 text-base font-semibold text-on-surface">
-                  <svg
-                    className="size-5 text-secondary transition group-open:rotate-90"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <polyline points="9 18 15 12 9 6" />
-                  </svg>
-                  Biomarcadores extraídos
-                </summary>
-                <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                  {[
-                    { k: "TTR", v: result.features.ttr, d: "Type-Token Ratio" },
-                    { k: "MLU", v: result.features.mlu, d: "Mean Length of Utterance" },
-                    { k: "Pausas", v: result.features.pausas, d: "Frecuencia de pausas" },
-                    { k: "Densidad", v: result.features.densidad_semantica, d: "Riqueza de contenido" },
-                  ].map((m) => (
-                    <div key={m.k} className="rounded-lg border border-outline-variant bg-surface-low p-4">
-                      <p className="text-sm font-medium text-on-surface-variant">{m.k}</p>
-                      <p className="mt-1 text-title text-primary">{m.v.toFixed(4)}</p>
-                      <p className="mt-0.5 text-xs text-on-surface-variant">{m.d}</p>
-                    </div>
-                  ))}
-                </div>
-              </details>
-            </div>
-          </section>
-        )}
-
-        {/* Error */}
-        {error && (
-          <div className="flex items-start gap-3 rounded-lg border border-error/40 bg-error-container/60 p-4 text-body text-on-error-container">
-            <svg className="mt-0.5 size-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" />
+        {/* CTA final */}
+        <section className="flex flex-col items-center rounded-xl border border-outline-variant bg-primary px-8 py-12 text-center">
+          <h2 className="max-w-xl text-headline text-on-primary">
+            ¿Listo para comenzar la evaluación?
+          </h2>
+          <p className="mt-3 max-w-md text-body text-on-primary-container">
+            La sesión toma pocos minutos y se realiza en un único formulario guiado.
+          </p>
+          <Link
+            href="/test"
+            className="mt-8 flex h-16 items-center justify-center gap-3 rounded-xl bg-secondary px-9 text-body font-semibold text-on-secondary shadow-[var(--shadow-clinical)] transition hover:brightness-110 active:scale-[0.99]"
+          >
+            Iniciar evaluación
+            <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14" />
+              <path d="M13 6l6 6-6 6" />
             </svg>
-            {error}
-          </div>
-        )}
+          </Link>
+        </section>
 
       </div>
     </main>
-  );
-}
-
-function StepBadge({ n, done }: { n: number; done?: boolean }) {
-  return (
-    <span
-      className={
-        done
-          ? "flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-on-secondary"
-          : "flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary"
-      }
-    >
-      {done ? (
-        <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M20 6 9 17l-5-5" />
-        </svg>
-      ) : (
-        <span className="text-body font-semibold">{n}</span>
-      )}
-    </span>
   );
 }

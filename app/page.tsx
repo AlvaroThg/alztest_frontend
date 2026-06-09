@@ -235,7 +235,7 @@ export default function Home() {
             <div>
               {!imageError ? (
                 <img
-                  src="/images/cookie-theft.svg"
+                  src="/images/cookie-theft.png"
                   alt="Cookie Theft Picture"
                   className="w-full rounded-lg border border-zinc-200"
                   onError={() => setImageError(true)}

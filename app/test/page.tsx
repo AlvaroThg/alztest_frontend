@@ -628,6 +628,75 @@ export default function Home() {
                     </div>
                   ))}
                 </div>
+                <details className="mt-6 group/explain">
+                  <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-secondary">
+                    <svg
+                      className="size-4 transition group-open/explain:rotate-90"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                    ¿Qué significan estos biomarcadores?
+                  </summary>
+                  <div className="mt-4 space-y-5 text-sm leading-relaxed text-on-surface-variant">
+                    <p>
+                      Los biomarcadores lingüísticos son indicadores objetivos y medibles de los procesos
+                      cognitivos reflejados en la forma en que una persona habla o escribe.
+                    </p>
+                    <div className="space-y-4">
+                      <div>
+                        <h4 className="font-semibold text-on-surface">Biomarcadores Demográficos</h4>
+                        <ul className="mt-2 space-y-2 pl-4">
+                          <li>
+                            <span className="font-medium text-primary">Edad:</span> Factor de riesgo crítico.
+                            El modelo calibra los demás biomarcadores según la edad, ya que el lenguaje
+                            cambia naturalmente con el envejecimiento.
+                          </li>
+                          <li>
+                            <span className="font-medium text-primary">Género:</span> Considera diferencias
+                            estadísticas en prevalencia y patrones de expresión verbal documentadas en
+                            estudios clínicos.
+                          </li>
+                        </ul>
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-on-surface">Fluidez y Estructura</h4>
+                        <ul className="mt-2 space-y-2 pl-4">
+                          <li>
+                            <span className="font-medium text-primary">MLU (Longitud Media del Enunciado):</span>{" "}
+                            Promedio de palabras por frase. Un valor bajo indica discurso fragmentado y
+                            dificultad para mantener el hilo de una idea.
+                          </li>
+                          <li>
+                            <span className="font-medium text-primary">Pausas:</span> Vacilaciones y bloqueos
+                            al hablar. Un incremento revela dificultad para acceder al léxico (anomia) y
+                            velocidad de procesamiento reducida.
+                          </li>
+                        </ul>
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-on-surface">Contenido y Riqueza Léxica</h4>
+                        <ul className="mt-2 space-y-2 pl-4">
+                          <li>
+                            <span className="font-medium text-primary">TTR (Relación Tipo-Token):</span>{" "}
+                            Mide la diversidad del vocabulario (palabras únicas / total palabras). Un valor
+                            bajo indica lenguaje repetitivo y vocabulario reducido.
+                          </li>
+                          <li>
+                            <span className="font-medium text-primary">Densidad Semántica:</span> Proporción
+                            de palabras con contenido real (sustantivos, verbos). Valores bajos indican uso
+                            excesivo de pronombres y palabras vacías.
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </details>
               </details>
             </div>
           </section>

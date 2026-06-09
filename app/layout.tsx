@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -25,13 +26,14 @@ export default function RootLayout({
         <header className="sticky top-0 z-30 border-b border-outline-variant/70 bg-surface-lowest/85 backdrop-blur-md">
           <nav className="mx-auto flex w-full max-w-[1280px] items-center justify-between gap-6 px-6 py-3 lg:px-8">
             <Link href="/" className="flex items-center gap-3">
-              <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-on-primary">
-                <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 2a4 4 0 0 0-4 4 4 4 0 0 0-2 7.5A3.5 3.5 0 0 0 9 20a3 3 0 0 0 3-1" />
-                  <path d="M12 2a4 4 0 0 1 4 4 4 4 0 0 1 2 7.5A3.5 3.5 0 0 1 15 20a3 3 0 0 1-3-1" />
-                  <path d="M12 6v13" />
-                </svg>
-              </span>
+              <Image
+                src="/logo.png"
+                alt="CogniScan"
+                width={36}
+                height={36}
+                className="h-9 w-auto"
+                priority
+              />
               <span className="text-lg font-semibold tracking-tight text-on-surface">
                 CogniScan
               </span>

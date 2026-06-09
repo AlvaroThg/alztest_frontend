@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useRef } from "react";
 
 export default function Home() {
@@ -221,7 +222,15 @@ export default function Home() {
 
         {/* Hero */}
         <header className="text-center">
-          <span className="inline-flex items-center gap-2 rounded-full bg-secondary-container px-4 py-1.5 text-sm font-semibold text-on-secondary-container">
+          <Image
+            src="/logo.png"
+            alt="CogniScan"
+            width={64}
+            height={64}
+            className="mx-auto h-16 w-auto"
+            priority
+          />
+          <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-secondary-container px-4 py-1.5 text-sm font-semibold text-on-secondary-container">
             <span className="size-2 rounded-full bg-secondary" />
             Evaluación cognitiva
           </span>

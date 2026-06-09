@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useState, useRef } from "react";
 
 export default function Home() {
@@ -214,35 +213,41 @@ export default function Home() {
     }
   };
 
-  return (
-    <main className="min-h-screen bg-stone-100 text-zinc-950">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+  const isRisk = result?.result === "Riesgo de Deterioro Cognitivo";
 
-        <header className="rounded-lg border border-zinc-900 bg-zinc-950 px-6 py-6 shadow-sm">
-          <div className="flex items-center gap-3">
-            <Image
-              src="/logo.png"
-              alt="CogniScan"
-              width={48}
-              height={48}
-              className="h-12 w-auto"
-              priority
-            />
-            <h1 className="text-2xl font-semibold text-white sm:text-3xl">CogniScan</h1>
-          </div>
-          <p className="mt-3 text-sm text-zinc-400">Detección de deterioro cognitivo mediante análisis del habla</p>
+  return (
+    <main className="mx-auto w-full max-w-[820px] px-6 py-10 lg:px-8 lg:py-14">
+      <div className="flex flex-col gap-8">
+
+        {/* Hero */}
+        <header className="text-center">
+          <span className="inline-flex items-center gap-2 rounded-full bg-secondary-container px-4 py-1.5 text-sm font-semibold text-on-secondary-container">
+            <span className="size-2 rounded-full bg-secondary" />
+            Evaluación cognitiva
+          </span>
+          <h1 className="mt-5 text-headline text-primary">
+            Análisis del habla CogniScan
+          </h1>
+          <p className="mx-auto mt-3 max-w-xl text-body text-on-surface-variant">
+            Una evaluación guiada para la detección temprana de deterioro
+            cognitivo. Complete cada paso con calma.
+          </p>
         </header>
 
-        <section className="rounded-lg border border-zinc-200 bg-white shadow-sm">
-          <div className="border-b border-zinc-200 px-5 py-4">
-            <p className="text-sm font-semibold uppercase text-teal-700">Paso 1</p>
-            <h2 className="mt-1 text-xl font-semibold text-zinc-950">Datos demográficos</h2>
+        {/* Paso 1 — Datos demográficos */}
+        <section className="rounded-xl border border-outline-variant bg-surface-lowest shadow-[var(--shadow-clinical)]">
+          <div className="flex items-center gap-4 border-b border-outline-variant/70 px-6 py-5">
+            <StepBadge n={1} />
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-secondary">Paso 1</p>
+              <h2 className="text-title text-on-surface">Datos demográficos</h2>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-6 p-5">
-            <label className="flex flex-col gap-2">
-              <span className="text-sm font-semibold text-zinc-700">Edad (0-120)</span>
+          <div className="flex flex-wrap gap-8 p-6">
+            <label className="flex flex-col gap-2.5">
+              <span className="text-base font-semibold text-on-surface">Edad <span className="font-normal text-on-surface-variant">(0–120)</span></span>
               <input
-                className="w-32 rounded-md border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-100"
+                className="h-14 w-36 rounded-lg border border-outline-variant bg-surface-low px-4 text-body text-on-surface outline-none transition focus:border-secondary focus:bg-surface-lowest focus:ring-4 focus:ring-secondary/15"
                 type="text"
                 inputMode="numeric"
                 pattern="[0-9]*"
@@ -253,98 +258,100 @@ export default function Home() {
                 }}
               />
             </label>
-            <fieldset>
-              <legend className="text-sm font-semibold text-zinc-700">Género</legend>
-              <div className="mt-2 flex gap-6">
-                <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-700">
-                  <input
-                    type="radio"
-                    name="genero"
-                    checked={generoFem === 0}
-                    onChange={() => setGeneroFem(0)}
-                    className="accent-teal-700"
-                  />
-                  Masculino
-                </label>
-                <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-700">
-                  <input
-                    type="radio"
-                    name="genero"
-                    checked={generoFem === 1}
-                    onChange={() => setGeneroFem(1)}
-                    className="accent-teal-700"
-                  />
-                  Femenino
-                </label>
+            <fieldset className="flex flex-col gap-2.5">
+              <legend className="mb-2.5 text-base font-semibold text-on-surface">Género</legend>
+              <div className="flex flex-wrap gap-3">
+                {[
+                  { label: "Masculino", val: 0 },
+                  { label: "Femenino", val: 1 },
+                ].map((opt) => (
+                  <label
+                    key={opt.val}
+                    className={
+                      generoFem === opt.val
+                        ? "flex h-14 cursor-pointer items-center gap-3 rounded-lg border-2 border-secondary bg-secondary-container/40 px-5 text-body font-medium text-on-surface transition"
+                        : "flex h-14 cursor-pointer items-center gap-3 rounded-lg border border-outline-variant bg-surface-lowest px-5 text-body font-medium text-on-surface-variant transition hover:border-outline"
+                    }
+                  >
+                    <input
+                      type="radio"
+                      name="genero"
+                      checked={generoFem === opt.val}
+                      onChange={() => setGeneroFem(opt.val)}
+                      className="size-6 accent-secondary"
+                    />
+                    {opt.label}
+                  </label>
+                ))}
               </div>
             </fieldset>
           </div>
         </section>
 
-        <section className="rounded-lg border border-zinc-200 bg-white shadow-sm">
-          <div className="border-b border-zinc-200 px-5 py-4">
-            <p className="text-sm font-semibold uppercase text-teal-700">Paso 2</p>
-            <h2 className="mt-1 text-xl font-semibold text-zinc-950">Describa la imagen</h2>
+        {/* Paso 2 — Describa la imagen */}
+        <section className="rounded-xl border border-outline-variant bg-surface-lowest shadow-[var(--shadow-clinical)]">
+          <div className="flex items-center gap-4 border-b border-outline-variant/70 px-6 py-5">
+            <StepBadge n={2} />
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-secondary">Paso 2</p>
+              <h2 className="text-title text-on-surface">Describa la imagen</h2>
+            </div>
           </div>
-          <div className="grid gap-6 p-5 lg:grid-cols-2">
+          <div className="grid gap-6 p-6 lg:grid-cols-2">
             <div>
               {!imageError ? (
                 <img
                   src="/images/cookie-theft.png"
                   alt="Cookie Theft Picture"
-                  className="w-full rounded-lg border border-zinc-200"
+                  className="w-full rounded-lg border border-outline-variant"
                   onError={() => setImageError(true)}
                 />
               ) : (
-                <div className="flex h-64 items-center justify-center rounded-lg border-2 border-dashed border-zinc-300 bg-zinc-50">
+                <div className="flex h-64 items-center justify-center rounded-lg border-2 border-dashed border-outline-variant bg-surface-low">
                   <div className="text-center">
-                    <p className="text-lg font-semibold text-zinc-700">Imagen Cookie Theft</p>
-                    <p className="text-sm text-zinc-500">La imagen no está disponible</p>
+                    <p className="text-body font-semibold text-on-surface">Imagen Cookie Theft</p>
+                    <p className="text-sm text-on-surface-variant">La imagen no está disponible</p>
                   </div>
                 </div>
               )}
             </div>
-            <div className="rounded-lg border border-dashed border-zinc-300 bg-zinc-50 p-5">
-              <h3 className="text-sm font-semibold uppercase text-teal-700">Preguntas guía</h3>
-              <ul className="mt-3 space-y-2 text-sm leading-6 text-zinc-700">
-                <li className="flex items-start gap-2">
-                  <span className="mt-1 block size-1.5 shrink-0 rounded-full bg-teal-700" />
-                  ¿Qué está pasando en esta imagen?
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="mt-1 block size-1.5 shrink-0 rounded-full bg-teal-700" />
-                  ¿Qué personas ves?
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="mt-1 block size-1.5 shrink-0 rounded-full bg-teal-700" />
-                  ¿Qué está haciendo cada una?
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="mt-1 block size-1.5 shrink-0 rounded-full bg-teal-700" />
-                  ¿Qué objetos puedes identificar?
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="mt-1 block size-1.5 shrink-0 rounded-full bg-teal-700" />
-                  ¿Hay algo inusual sucediendo?
-                </li>
+            <div className="rounded-lg border border-outline-variant bg-surface-low p-6">
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-secondary">Preguntas guía</h3>
+              <ul className="mt-4 space-y-3.5 text-body text-on-surface">
+                {[
+                  "¿Qué está pasando en esta imagen?",
+                  "¿Qué personas ves?",
+                  "¿Qué está haciendo cada una?",
+                  "¿Qué objetos puedes identificar?",
+                  "¿Hay algo inusual sucediendo?",
+                ].map((q) => (
+                  <li key={q} className="flex items-start gap-3">
+                    <span className="mt-2 block size-2 shrink-0 rounded-full bg-secondary" />
+                    {q}
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
         </section>
 
-        <section className="rounded-lg border border-zinc-200 bg-white shadow-sm">
-          <div className="border-b border-zinc-200 px-5 py-4">
-            <p className="text-sm font-semibold uppercase text-teal-700">Paso 3</p>
-            <h2 className="mt-1 text-xl font-semibold text-zinc-950">Capture su descripción</h2>
+        {/* Paso 3 — Capture su descripción */}
+        <section className="rounded-xl border border-outline-variant bg-surface-lowest shadow-[var(--shadow-clinical)]">
+          <div className="flex items-center gap-4 border-b border-outline-variant/70 px-6 py-5">
+            <StepBadge n={3} />
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-secondary">Paso 3</p>
+              <h2 className="text-title text-on-surface">Capture su descripción</h2>
+            </div>
           </div>
-          <div className="flex flex-col gap-5 p-5">
-            <div className="flex gap-2">
+          <div className="flex flex-col gap-6 p-6">
+            <div className="inline-flex w-full gap-1 rounded-lg bg-surface-container p-1 sm:w-auto sm:self-start">
               <button
                 type="button"
                 className={
                   inputMode === "audio"
-                    ? "h-11 rounded-md bg-teal-700 px-5 text-sm font-semibold text-white"
-                    : "h-11 rounded-md border border-zinc-300 bg-white px-5 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50"
+                    ? "flex h-12 flex-1 items-center justify-center gap-2 rounded-md bg-surface-lowest px-6 text-base font-semibold text-primary shadow-sm transition"
+                    : "flex h-12 flex-1 items-center justify-center gap-2 rounded-md px-6 text-base font-semibold text-on-surface-variant transition hover:text-on-surface"
                 }
                 onClick={() => setInputMode("audio")}
               >
@@ -354,8 +361,8 @@ export default function Home() {
                 type="button"
                 className={
                   inputMode === "text"
-                    ? "h-11 rounded-md bg-teal-700 px-5 text-sm font-semibold text-white"
-                    : "h-11 rounded-md border border-zinc-300 bg-white px-5 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50"
+                    ? "flex h-12 flex-1 items-center justify-center gap-2 rounded-md bg-surface-lowest px-6 text-base font-semibold text-primary shadow-sm transition"
+                    : "flex h-12 flex-1 items-center justify-center gap-2 rounded-md px-6 text-base font-semibold text-on-surface-variant transition hover:text-on-surface"
                 }
                 onClick={() => setInputMode("text")}
               >
@@ -366,19 +373,22 @@ export default function Home() {
             {inputMode === "audio" && (
               <div className="space-y-4">
                 {!audioBlob && !isRecording && (
-                  <div className="flex flex-wrap gap-4">
+                  <div className="flex flex-wrap items-center gap-4">
                     <button
                       type="button"
-                      className="flex size-16 items-center justify-center rounded-full bg-teal-700 text-white shadow-lg transition hover:bg-teal-800"
+                      className="flex h-16 items-center gap-3 rounded-full bg-secondary pl-5 pr-7 text-on-secondary shadow-[var(--shadow-clinical)] transition hover:brightness-110 active:scale-[0.98]"
                       onClick={startRecording}
                     >
-                      <svg className="size-7" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
-                        <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
-                      </svg>
+                      <span className="flex size-10 items-center justify-center rounded-full bg-white/15">
+                        <svg className="size-6" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
+                          <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
+                        </svg>
+                      </span>
+                      <span className="text-body font-semibold">Grabar</span>
                     </button>
-                    <label className="flex cursor-pointer items-center gap-2 rounded-lg border-2 border-dashed border-zinc-300 bg-zinc-50 px-6 py-3 text-sm font-medium text-zinc-600 transition hover:border-teal-500 hover:bg-teal-50">
-                      <svg className="size-5 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <label className="flex h-16 cursor-pointer items-center gap-3 rounded-lg border-2 border-dashed border-outline-variant bg-surface-low px-6 text-base font-medium text-on-surface-variant transition hover:border-secondary hover:bg-secondary-container/30 hover:text-on-surface">
+                      <svg className="size-6 text-on-surface-variant" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
                         <polyline points="17 8 12 3 7 8" />
                         <line x1="12" y1="3" x2="12" y2="15" />
@@ -395,10 +405,10 @@ export default function Home() {
                 )}
 
                 {isRecording && (
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-4 rounded-lg border border-error/30 bg-error-container/40 p-4">
                     <button
                       type="button"
-                      className="flex size-16 items-center justify-center rounded-full bg-red-600 text-white shadow-lg transition hover:bg-red-700"
+                      className="flex size-16 shrink-0 items-center justify-center rounded-full bg-error text-on-error shadow-[var(--shadow-clinical)] transition hover:brightness-110 active:scale-[0.98]"
                       onClick={stopRecording}
                     >
                       <svg className="size-7" viewBox="0 0 24 24" fill="currentColor">
@@ -406,18 +416,19 @@ export default function Home() {
                         <rect x="14" y="6" width="4" height="12" rx="1" />
                       </svg>
                     </button>
-                    <span className="text-lg font-semibold text-red-600">
-                      Grabando... {formatTime(recordingTime)}
+                    <span className="flex items-center gap-2.5 text-body font-semibold text-error">
+                      <span className="size-3 animate-pulse rounded-full bg-error" />
+                      Grabando… {formatTime(recordingTime)}
                     </span>
                   </div>
                 )}
 
                 {audioBlob && (
-                  <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-4 rounded-lg border border-outline-variant bg-surface-low p-4">
                     <audio controls src={audioUrl} className="w-full" />
                     <button
                       type="button"
-                      className="h-9 self-start rounded-md border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50"
+                      className="h-12 self-start rounded-lg border border-outline-variant bg-surface-lowest px-5 text-base font-semibold text-on-surface-variant transition hover:border-outline hover:text-on-surface"
                       onClick={clearAudio}
                     >
                       Limpiar
@@ -429,8 +440,8 @@ export default function Home() {
 
             {inputMode === "text" && (
               <textarea
-                className="min-h-36 rounded-md border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm leading-6 text-zinc-950 outline-none transition focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-100"
-                placeholder="Escriba su descripción en español..."
+                className="min-h-44 rounded-lg border border-outline-variant bg-surface-low px-4 py-3.5 text-body leading-relaxed text-on-surface outline-none transition focus:border-secondary focus:bg-surface-lowest focus:ring-4 focus:ring-secondary/15"
+                placeholder="Escriba su descripción en español…"
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
               />
@@ -438,128 +449,195 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
-          <button
-            type="button"
-            className="h-11 w-full rounded-md bg-teal-700 px-4 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-zinc-400"
-            disabled={!canAnalyze() || isLoading}
-            onClick={analyze}
-          >
-            {isLoading ? "Analizando..." : "Analizar"}
-          </button>
-        </section>
+        {/* CTA */}
+        <button
+          type="button"
+          className="flex h-16 w-full items-center justify-center gap-3 rounded-xl bg-secondary px-6 text-body font-semibold text-on-secondary shadow-[var(--shadow-clinical)] transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-surface-dim disabled:text-on-surface-variant disabled:shadow-none"
+          disabled={!canAnalyze() || isLoading}
+          onClick={analyze}
+        >
+          {isLoading ? (
+            <>
+              <span className="size-5 animate-spin rounded-full border-2 border-on-secondary/40 border-t-on-secondary" />
+              Analizando…
+            </>
+          ) : (
+            <>
+              Analizar
+              <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14" />
+                <path d="M13 6l6 6-6 6" />
+              </svg>
+            </>
+          )}
+        </button>
 
+        {/* Skeleton loading */}
         {isLoading && (
-          <section className="rounded-lg border border-zinc-200 bg-white p-10 shadow-sm">
-            <div className="flex flex-col items-center gap-3">
-              <div className="size-8 animate-spin rounded-full border-4 border-zinc-200 border-t-teal-700" />
-              <p className="text-sm font-medium text-zinc-500">Procesando la descripción...</p>
+          <section className="rounded-xl border border-outline-variant bg-surface-lowest p-6 shadow-[var(--shadow-clinical)]">
+            <div className="flex flex-col gap-6">
+              <div className="skeleton h-5 w-40" />
+              <div className="space-y-2.5">
+                <div className="skeleton h-4 w-full" />
+                <div className="skeleton h-4 w-11/12" />
+                <div className="skeleton h-4 w-4/5" />
+              </div>
+              <div className="skeleton h-12 w-64 rounded-lg" />
+              <div className="skeleton h-3 w-full rounded-full" />
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="skeleton h-24 rounded-lg" />
+                ))}
+              </div>
+              <p className="text-center text-base font-medium text-on-surface-variant">
+                Procesando la descripción…
+              </p>
             </div>
           </section>
         )}
 
+        {/* Resultados */}
         {result && (
-          <section className="rounded-lg border border-zinc-200 bg-white shadow-sm">
-            <div className="border-b border-zinc-200 px-5 py-4">
-              <p className="text-sm font-semibold uppercase text-teal-700">Paso 5</p>
-              <h2 className="mt-1 text-xl font-semibold text-zinc-950">Resultados</h2>
-            </div>
-            <div className="flex flex-col gap-6 p-5">
-
-              {result.text_en && (
-                <div>
-                  <p className="text-sm font-semibold text-zinc-700">Transcripción (inglés)</p>
-                  <div className="mt-2 rounded-md border border-zinc-200 bg-zinc-50 p-4">
-                    <p className="text-sm leading-6 text-zinc-800">{result.text_en}</p>
-                  </div>
-                </div>
-              )}
-
+          <section className="animate-rise overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest shadow-[var(--shadow-clinical-lg)]">
+            <div className="flex items-center gap-4 border-b border-outline-variant/70 px-6 py-5">
+              <StepBadge n={4} done />
               <div>
-                <p className="text-sm font-semibold text-zinc-700">Resultado</p>
-                <div
+                <p className="text-sm font-semibold uppercase tracking-wide text-secondary">Resultados</p>
+                <h2 className="text-title text-on-surface">Informe de la evaluación</h2>
+              </div>
+            </div>
+            <div className="flex flex-col gap-8 p-6">
+
+              {/* Veredicto */}
+              <div
+                className={
+                  isRisk
+                    ? "flex items-center gap-4 rounded-lg border border-error/30 bg-error-container/50 p-5"
+                    : "flex items-center gap-4 rounded-lg border border-secondary/30 bg-secondary-container/40 p-5"
+                }
+              >
+                <span
                   className={
-                    result.result === "Riesgo de Deterioro Cognitivo"
-                      ? "mt-2 inline-block rounded-md border border-red-200 bg-red-50 px-3 py-1 text-lg font-semibold text-red-700"
-                      : "mt-2 inline-block rounded-md border border-teal-200 bg-teal-50 px-3 py-1 text-lg font-semibold text-teal-700"
+                    isRisk
+                      ? "flex size-12 shrink-0 items-center justify-center rounded-full bg-error text-on-error"
+                      : "flex size-12 shrink-0 items-center justify-center rounded-full bg-secondary text-on-secondary"
                   }
                 >
-                  {result.result}
+                  {isRisk ? (
+                    <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 9v4" /><path d="M12 17h.01" />
+                      <path d="M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+                    </svg>
+                  ) : (
+                    <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                  )}
+                </span>
+                <div>
+                  <p className="text-sm font-medium text-on-surface-variant">Resultado</p>
+                  <p className={isRisk ? "text-title text-on-error-container" : "text-title text-on-secondary-container"}>
+                    {result.result}
+                  </p>
                 </div>
               </div>
 
+              {/* Probabilidad */}
               <div>
-                <p className="text-sm font-semibold text-zinc-700">Probabilidad</p>
-                <p className="mt-1 text-3xl font-semibold text-zinc-950">
-                  {(result.probability * 100).toFixed(1)}%
-                </p>
-                <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-zinc-100">
+                <div className="flex items-end justify-between">
+                  <p className="text-base font-semibold text-on-surface">Probabilidad</p>
+                  <p className="text-display text-primary leading-none">
+                    {(result.probability * 100).toFixed(1)}<span className="text-title text-on-surface-variant">%</span>
+                  </p>
+                </div>
+                <div className="mt-3 h-3.5 w-full overflow-hidden rounded-full bg-surface-container">
                   <div
                     className={
-                      result.result === "Riesgo de Deterioro Cognitivo"
-                        ? "h-full rounded-full bg-red-500 transition-all"
-                        : "h-full rounded-full bg-teal-700 transition-all"
+                      isRisk
+                        ? "h-full rounded-full bg-error transition-all duration-700"
+                        : "h-full rounded-full bg-secondary transition-all duration-700"
                     }
                     style={{ width: `${result.probability * 100}%` }}
                   />
                 </div>
               </div>
 
-              <details className="group">
-                <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-zinc-700">
+              {/* Transcripción */}
+              {result.text_en && (
+                <div>
+                  <p className="text-base font-semibold text-on-surface">Transcripción (inglés)</p>
+                  <div className="mt-2.5 rounded-lg border border-outline-variant bg-surface-low p-4">
+                    <p className="text-body leading-relaxed text-on-surface-variant">{result.text_en}</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Biomarcadores */}
+              <details className="group" open>
+                <summary className="flex cursor-pointer list-none items-center gap-2 text-base font-semibold text-on-surface">
                   <svg
-                    className="size-4 transition group-open:rotate-90"
+                    className="size-5 text-secondary transition group-open:rotate-90"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="2"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                   >
                     <polyline points="9 18 15 12 9 6" />
                   </svg>
                   Biomarcadores extraídos
                 </summary>
                 <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                  <div className="rounded-md border border-zinc-200 bg-zinc-50 p-3">
-                    <p className="text-xs font-medium text-zinc-500">TTR</p>
-                    <p className="text-lg font-semibold text-zinc-900">
-                      {result.features.ttr.toFixed(4)}
-                    </p>
-                    <p className="text-xs text-zinc-400">Type-Token Ratio</p>
-                  </div>
-                  <div className="rounded-md border border-zinc-200 bg-zinc-50 p-3">
-                    <p className="text-xs font-medium text-zinc-500">MLU</p>
-                    <p className="text-lg font-semibold text-zinc-900">
-                      {result.features.mlu.toFixed(4)}
-                    </p>
-                    <p className="text-xs text-zinc-400">Mean Length of Utterance</p>
-                  </div>
-                  <div className="rounded-md border border-zinc-200 bg-zinc-50 p-3">
-                    <p className="text-xs font-medium text-zinc-500">Pausas</p>
-                    <p className="text-lg font-semibold text-zinc-900">
-                      {result.features.pausas.toFixed(4)}
-                    </p>
-                    <p className="text-xs text-zinc-400">Frecuencia de pausas</p>
-                  </div>
-                  <div className="rounded-md border border-zinc-200 bg-zinc-50 p-3">
-                    <p className="text-xs font-medium text-zinc-500">Densidad semántica</p>
-                    <p className="text-lg font-semibold text-zinc-900">
-                      {result.features.densidad_semantica.toFixed(4)}
-                    </p>
-                    <p className="text-xs text-zinc-400">Riqueza de contenido</p>
-                  </div>
+                  {[
+                    { k: "TTR", v: result.features.ttr, d: "Type-Token Ratio" },
+                    { k: "MLU", v: result.features.mlu, d: "Mean Length of Utterance" },
+                    { k: "Pausas", v: result.features.pausas, d: "Frecuencia de pausas" },
+                    { k: "Densidad", v: result.features.densidad_semantica, d: "Riqueza de contenido" },
+                  ].map((m) => (
+                    <div key={m.k} className="rounded-lg border border-outline-variant bg-surface-low p-4">
+                      <p className="text-sm font-medium text-on-surface-variant">{m.k}</p>
+                      <p className="mt-1 text-title text-primary">{m.v.toFixed(4)}</p>
+                      <p className="mt-0.5 text-xs text-on-surface-variant">{m.d}</p>
+                    </div>
+                  ))}
                 </div>
               </details>
             </div>
           </section>
         )}
 
+        {/* Error */}
         {error && (
-          <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          <div className="flex items-start gap-3 rounded-lg border border-error/40 bg-error-container/60 p-4 text-body text-on-error-container">
+            <svg className="mt-0.5 size-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" />
+            </svg>
             {error}
           </div>
         )}
 
       </div>
     </main>
+  );
+}
+
+function StepBadge({ n, done }: { n: number; done?: boolean }) {
+  return (
+    <span
+      className={
+        done
+          ? "flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-on-secondary"
+          : "flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary"
+      }
+    >
+      {done ? (
+        <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+      ) : (
+        <span className="text-body font-semibold">{n}</span>
+      )}
+    </span>
   );
 }

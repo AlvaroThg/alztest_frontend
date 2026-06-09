@@ -167,52 +167,59 @@ export default function AdminPage() {
 
   if (!isAuthenticated) {
     return (
-      <main className="min-h-screen bg-stone-100 text-zinc-950">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
-          <div className="flex min-h-[70vh] items-center justify-center">
-            <div className="w-full max-w-sm">
-              <div className="rounded-lg border border-zinc-200 bg-white shadow-sm">
-                <div className="border-b border-zinc-200 px-5 py-4">
-                  <p className="text-sm font-semibold uppercase text-teal-700">Acceso restringido</p>
-                  <h1 className="mt-1 text-xl font-semibold text-zinc-950">Panel de administracion</h1>
-                </div>
-                <div className="p-5">
-                  <div className="flex flex-col gap-4">
-                    <label className="flex flex-col gap-1.5">
-                      <span className="text-sm font-semibold text-zinc-700">Usuario</span>
-                      <input
-                        className="rounded-md border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-100"
-                        type="text"
-                        value={loginUsername}
-                        onChange={(e) => setLoginUsername(e.target.value)}
-                        onKeyDown={(e) => { if (e.key === "Enter") handleLogin(); }}
-                      />
-                    </label>
-                    <label className="flex flex-col gap-1.5">
-                      <span className="text-sm font-semibold text-zinc-700">Contraseña</span>
-                      <input
-                        className="rounded-md border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-100"
-                        type="password"
-                        value={loginPassword}
-                        onChange={(e) => setLoginPassword(e.target.value)}
-                        onKeyDown={(e) => { if (e.key === "Enter") handleLogin(); }}
-                      />
-                    </label>
-                    <button
-                      className="h-11 rounded-md bg-teal-700 px-4 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-zinc-400"
-                      type="button"
-                      onClick={handleLogin}
-                      disabled={isLoggingIn}
-                    >
-                      {isLoggingIn ? "Ingresando..." : "Iniciar sesion"}
-                    </button>
-                    {loginError ? (
-                      <p className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                        {loginError}
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
+      <main className="mx-auto flex w-full max-w-[1280px] flex-1 items-center justify-center px-6 py-12 lg:px-8">
+        <div className="w-full max-w-md">
+          <div className="overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest shadow-[var(--shadow-clinical-lg)]">
+            <div className="flex items-center gap-4 border-b border-outline-variant/70 px-6 py-5">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">
+                <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </span>
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-wide text-secondary">Acceso restringido</p>
+                <h1 className="text-title text-on-surface">Panel de administración</h1>
+              </div>
+            </div>
+            <div className="p-6">
+              <div className="flex flex-col gap-5">
+                <label className="flex flex-col gap-2">
+                  <span className="text-base font-semibold text-on-surface">Usuario</span>
+                  <input
+                    className="h-14 rounded-lg border border-outline-variant bg-surface-low px-4 text-body text-on-surface outline-none transition focus:border-secondary focus:bg-surface-lowest focus:ring-4 focus:ring-secondary/15"
+                    type="text"
+                    value={loginUsername}
+                    onChange={(e) => setLoginUsername(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter") handleLogin(); }}
+                  />
+                </label>
+                <label className="flex flex-col gap-2">
+                  <span className="text-base font-semibold text-on-surface">Contraseña</span>
+                  <input
+                    className="h-14 rounded-lg border border-outline-variant bg-surface-low px-4 text-body text-on-surface outline-none transition focus:border-secondary focus:bg-surface-lowest focus:ring-4 focus:ring-secondary/15"
+                    type="password"
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter") handleLogin(); }}
+                  />
+                </label>
+                <button
+                  className="h-14 rounded-lg bg-secondary px-4 text-body font-semibold text-on-secondary shadow-[var(--shadow-clinical)] transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-surface-dim disabled:text-on-surface-variant disabled:shadow-none"
+                  type="button"
+                  onClick={handleLogin}
+                  disabled={isLoggingIn}
+                >
+                  {isLoggingIn ? "Ingresando…" : "Iniciar sesión"}
+                </button>
+                {loginError ? (
+                  <p className="flex items-start gap-2.5 rounded-lg border border-error/40 bg-error-container/60 p-4 text-base text-on-error-container">
+                    <svg className="mt-0.5 size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" />
+                    </svg>
+                    {loginError}
+                  </p>
+                ) : null}
               </div>
             </div>
           </div>
@@ -227,75 +234,114 @@ export default function AdminPage() {
   const toItem = predictions ? Math.min((currentPage + 1) * pageSize, predictions.total) : 0;
 
   return (
-    <main className="min-h-screen bg-stone-100 text-zinc-950">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-zinc-950">Panel de administracion</h1>
+    <main className="mx-auto w-full max-w-[1280px] px-6 py-10 lg:px-8">
+      <div className="flex flex-col gap-7">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-wide text-secondary">CogniScan</p>
+            <h1 className="text-headline text-primary">Panel de administración</h1>
+          </div>
           <button
-            className="h-11 rounded-md bg-teal-700 px-4 text-sm font-semibold text-white transition hover:bg-teal-800"
+            className="flex h-12 items-center gap-2 rounded-lg border border-outline-variant bg-surface-lowest px-5 text-base font-semibold text-on-surface-variant transition hover:border-outline hover:text-on-surface"
             type="button"
             onClick={handleLogout}
           >
-            Cerrar sesion
+            <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            Cerrar sesión
           </button>
         </div>
 
         {dashboardError ? (
-          <p className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          <p className="flex items-start gap-2.5 rounded-lg border border-error/40 bg-error-container/60 p-4 text-base text-on-error-container">
+            <svg className="mt-0.5 size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" />
+            </svg>
             {dashboardError}
           </p>
         ) : null}
 
         {!stats || !overview || !modelInfo || !predictions ? (
-          <div className="flex items-center justify-center py-20">
-            <div className="flex flex-col items-center gap-3">
-              <div className="size-8 animate-spin rounded-full border-4 border-zinc-200 border-t-teal-700" />
-              <p className="text-sm font-medium text-zinc-500">Cargando dashboard...</p>
+          <div className="flex flex-col gap-7">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="rounded-xl border border-outline-variant bg-surface-lowest p-5">
+                  <div className="skeleton h-4 w-24" />
+                  <div className="skeleton mt-3 h-9 w-16" />
+                </div>
+              ))}
+            </div>
+            <div className="rounded-xl border border-outline-variant bg-surface-lowest p-6">
+              <div className="skeleton h-6 w-48" />
+              <div className="skeleton mt-4 h-8 w-28" />
+              <div className="mt-4 flex flex-wrap gap-2">
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <div key={i} className="skeleton h-6 w-20 rounded-md" />
+                ))}
+              </div>
+            </div>
+            <div className="rounded-xl border border-outline-variant bg-surface-lowest p-6">
+              <div className="skeleton h-6 w-40" />
+              <div className="mt-5 flex h-32 items-end gap-1">
+                {Array.from({ length: 30 }).map((_, i) => (
+                  <div key={i} className="skeleton flex-1 rounded-t" style={{ height: `${30 + ((i * 37) % 70)}%` }} />
+                ))}
+              </div>
+            </div>
+            <div className="rounded-xl border border-outline-variant bg-surface-lowest p-6">
+              <div className="skeleton h-6 w-36" />
+              <div className="mt-5 space-y-3">
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <div key={i} className="skeleton h-10 w-full" />
+                ))}
+              </div>
             </div>
           </div>
         ) : (
           <>
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              <div className="rounded-lg border border-zinc-200 bg-white shadow-sm p-5">
-                <p className="text-sm font-medium text-zinc-500">Total predicciones</p>
-                <p className="mt-1 text-3xl font-semibold text-zinc-950">{overview.total_predictions}</p>
+              <div className="rounded-xl border border-outline-variant bg-surface-lowest p-5 shadow-[var(--shadow-clinical)]">
+                <p className="text-sm font-medium text-on-surface-variant">Total predicciones</p>
+                <p className="mt-1 text-headline text-primary">{overview.total_predictions}</p>
               </div>
-              <div className="rounded-lg border border-zinc-200 bg-white shadow-sm p-5">
-                <p className="text-sm font-medium text-zinc-500">Positivos</p>
-                <p className="mt-1 text-3xl font-semibold text-red-600">{stats.positive}</p>
+              <div className="rounded-xl border border-outline-variant bg-surface-lowest p-5 shadow-[var(--shadow-clinical)]">
+                <p className="text-sm font-medium text-on-surface-variant">Positivos</p>
+                <p className="mt-1 text-headline text-error">{stats.positive}</p>
               </div>
-              <div className="rounded-lg border border-zinc-200 bg-white shadow-sm p-5">
-                <p className="text-sm font-medium text-zinc-500">Negativos</p>
-                <p className="mt-1 text-3xl font-semibold text-teal-600">{stats.negative}</p>
+              <div className="rounded-xl border border-outline-variant bg-surface-lowest p-5 shadow-[var(--shadow-clinical)]">
+                <p className="text-sm font-medium text-on-surface-variant">Negativos</p>
+                <p className="mt-1 text-headline text-secondary">{stats.negative}</p>
               </div>
-              <div className="rounded-lg border border-zinc-200 bg-white shadow-sm p-5">
-                <p className="text-sm font-medium text-zinc-500">Probabilidad promedio</p>
-                <p className="mt-1 text-3xl font-semibold text-zinc-950">
+              <div className="rounded-xl border border-outline-variant bg-surface-lowest p-5 shadow-[var(--shadow-clinical)]">
+                <p className="text-sm font-medium text-on-surface-variant">Probabilidad promedio</p>
+                <p className="mt-1 text-headline text-primary">
                   {(stats.average_probability * 100).toFixed(1)}%
                 </p>
               </div>
             </div>
 
-            <div className="rounded-lg border border-zinc-200 bg-white shadow-sm">
-              <div className="border-b border-zinc-200 px-5 py-4">
-                <p className="text-sm font-semibold uppercase text-teal-700">Modelo</p>
-                <h2 className="mt-1 text-xl font-semibold text-zinc-950">{modelInfo.nombre_modelo}</h2>
+            <div className="rounded-xl border border-outline-variant bg-surface-lowest shadow-[var(--shadow-clinical)]">
+              <div className="border-b border-outline-variant/70 px-6 py-5">
+                <p className="text-sm font-semibold uppercase tracking-wide text-secondary">Modelo</p>
+                <h2 className="text-title text-on-surface">{modelInfo.nombre_modelo}</h2>
               </div>
-              <div className="p-5">
-                <div className="grid gap-4 sm:grid-cols-2">
+              <div className="p-6">
+                <div className="grid gap-6 sm:grid-cols-2">
                   <div>
-                    <p className="text-sm font-medium text-zinc-500">CV AUC</p>
-                    <p className="text-2xl font-semibold text-zinc-950">
+                    <p className="text-sm font-medium text-on-surface-variant">CV AUC</p>
+                    <p className="text-headline text-primary">
                       {(modelInfo.cv_auc * 100).toFixed(2)}%
                     </p>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-zinc-500">Features</p>
-                    <div className="mt-1 flex flex-wrap gap-1.5">
+                    <p className="text-sm font-medium text-on-surface-variant">Features</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
                       {(modelInfo.features ?? []).map((feature) => (
                         <span
                           key={feature}
-                          className="rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-700"
+                          className="rounded-md bg-surface-container px-2.5 py-1 text-sm font-medium text-on-surface-variant"
                         >
                           {feature}
                         </span>
@@ -303,38 +349,41 @@ export default function AdminPage() {
                     </div>
                   </div>
                 </div>
-                <details className="group mt-4">
-                  <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-zinc-700">
+                <details className="group mt-5">
+                  <summary className="flex cursor-pointer list-none items-center gap-2 text-base font-semibold text-on-surface">
                     <svg
-                      className="size-4 transition group-open:rotate-90"
+                      className="size-5 text-secondary transition group-open:rotate-90"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
-                      strokeWidth="2"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                     >
                       <polyline points="9 18 15 12 9 6" />
                     </svg>
-                    Hiperparametros
+                    Hiperparámetros
                   </summary>
-                  <pre className="mt-3 overflow-x-auto rounded-md border border-zinc-200 bg-zinc-50 p-4 text-xs text-zinc-700">
+                  <pre className="mt-3 overflow-x-auto rounded-lg border border-outline-variant bg-surface-low p-4 text-sm text-on-surface-variant">
                     {JSON.stringify(modelInfo.hiperparametros, null, 2)}
                   </pre>
                 </details>
               </div>
             </div>
 
-            <div className="rounded-lg border border-zinc-200 bg-white shadow-sm">
-              <div className="border-b border-zinc-200 px-5 py-4">
-                <p className="text-sm font-semibold uppercase text-teal-700">Actividad</p>
-                <h2 className="mt-1 text-xl font-semibold text-zinc-950">Ultimos 30 dias</h2>
+            <div className="rounded-xl border border-outline-variant bg-surface-lowest shadow-[var(--shadow-clinical)]">
+              <div className="border-b border-outline-variant/70 px-6 py-5">
+                <p className="text-sm font-semibold uppercase tracking-wide text-secondary">Actividad</p>
+                <h2 className="text-title text-on-surface">Últimos 30 días</h2>
               </div>
-              <div className="p-5">
-                <div className="flex items-end gap-1 h-32">
+              <div className="p-6">
+                <div className="flex h-32 items-end gap-1">
                   {(stats?.over_time_last_30_days ?? []).map((item) => (
-                    <div key={item.date} className="flex-1 flex flex-col items-center justify-end h-full">
+                    <div key={item.date} className="flex h-full flex-1 flex-col items-center justify-end">
                       <div
-                        className="w-full bg-teal-700 rounded-t min-h-[2px]"
+                        className="min-h-[2px] w-full rounded-t bg-secondary transition-all hover:bg-secondary/80"
                         style={{ height: `${(item.count / maxCount) * 100}%` }}
+                        title={`${item.date}: ${item.count}`}
                       />
                     </div>
                   ))}
@@ -342,59 +391,59 @@ export default function AdminPage() {
                 <div className="mt-2 flex gap-1">
                   {(stats?.over_time_last_30_days ?? []).map((item) => (
                     <div key={item.date} className="flex-1 text-center">
-                      <span className="text-[10px] text-zinc-500">{item.date.slice(5)}</span>
+                      <span className="text-[10px] text-on-surface-variant">{item.date.slice(5)}</span>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
 
-            <div className="rounded-lg border border-zinc-200 bg-white shadow-sm">
-              <div className="border-b border-zinc-200 px-5 py-4">
-                <p className="text-sm font-semibold uppercase text-teal-700">Predicciones</p>
-                <h2 className="mt-1 text-xl font-semibold text-zinc-950">Historial</h2>
+            <div className="rounded-xl border border-outline-variant bg-surface-lowest shadow-[var(--shadow-clinical)]">
+              <div className="border-b border-outline-variant/70 px-6 py-5">
+                <p className="text-sm font-semibold uppercase tracking-wide text-secondary">Predicciones</p>
+                <h2 className="text-title text-on-surface">Historial</h2>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-zinc-200 bg-zinc-50">
+                <table className="w-full text-left text-base">
+                  <thead className="border-b border-outline-variant bg-surface-low">
                     <tr>
-                      <th className="px-4 py-3 font-semibold text-zinc-700">Fecha</th>
-                      <th className="px-4 py-3 font-semibold text-zinc-700">Edad</th>
-                      <th className="px-4 py-3 font-semibold text-zinc-700">Genero</th>
-                      <th className="px-4 py-3 font-semibold text-zinc-700">TTR</th>
-                      <th className="px-4 py-3 font-semibold text-zinc-700">MLU</th>
-                      <th className="px-4 py-3 font-semibold text-zinc-700">Pausas</th>
-                      <th className="px-4 py-3 font-semibold text-zinc-700">Densidad</th>
-                      <th className="px-4 py-3 font-semibold text-zinc-700">Resultado</th>
-                      <th className="px-4 py-3 font-semibold text-zinc-700">Probabilidad</th>
+                      <th className="px-4 py-3.5 font-semibold text-on-surface">Fecha</th>
+                      <th className="px-4 py-3.5 font-semibold text-on-surface">Edad</th>
+                      <th className="px-4 py-3.5 font-semibold text-on-surface">Género</th>
+                      <th className="px-4 py-3.5 font-semibold text-on-surface">TTR</th>
+                      <th className="px-4 py-3.5 font-semibold text-on-surface">MLU</th>
+                      <th className="px-4 py-3.5 font-semibold text-on-surface">Pausas</th>
+                      <th className="px-4 py-3.5 font-semibold text-on-surface">Densidad</th>
+                      <th className="px-4 py-3.5 font-semibold text-on-surface">Resultado</th>
+                      <th className="px-4 py-3.5 font-semibold text-on-surface">Probabilidad</th>
                     </tr>
                   </thead>
                   <tbody>
                     {(predictions?.items ?? []).map((item) => (
-                      <tr key={item.id} className="border-b border-zinc-100">
-                        <td className="px-4 py-3 text-zinc-600">
+                      <tr key={item.id} className="border-b border-outline-variant/50 transition hover:bg-surface-low">
+                        <td className="px-4 py-3.5 text-on-surface-variant">
                           {new Date(item.created_at).toLocaleDateString("es")}
                         </td>
-                        <td className="px-4 py-3 text-zinc-600">{item.edad}</td>
-                        <td className="px-4 py-3 text-zinc-600">
+                        <td className="px-4 py-3.5 text-on-surface-variant">{item.edad}</td>
+                        <td className="px-4 py-3.5 text-on-surface-variant">
                           {item.genero_fem === 1 ? "Femenino" : "Masculino"}
                         </td>
-                        <td className="px-4 py-3 text-zinc-600">{item.ttr.toFixed(4)}</td>
-                        <td className="px-4 py-3 text-zinc-600">{item.mlu.toFixed(4)}</td>
-                        <td className="px-4 py-3 text-zinc-600">{item.pausas.toFixed(4)}</td>
-                        <td className="px-4 py-3 text-zinc-600">{item.densidad_semantica.toFixed(4)}</td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3.5 text-on-surface-variant">{item.ttr.toFixed(4)}</td>
+                        <td className="px-4 py-3.5 text-on-surface-variant">{item.mlu.toFixed(4)}</td>
+                        <td className="px-4 py-3.5 text-on-surface-variant">{item.pausas.toFixed(4)}</td>
+                        <td className="px-4 py-3.5 text-on-surface-variant">{item.densidad_semantica.toFixed(4)}</td>
+                        <td className="px-4 py-3.5">
                           <span
                             className={
                               item.result === "Riesgo de Deterioro Cognitivo"
-                                ? "inline-block rounded-md bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700"
-                                : "inline-block rounded-md bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-700"
+                                ? "inline-block rounded-md bg-error-container/60 px-2.5 py-1 text-sm font-semibold text-on-error-container"
+                                : "inline-block rounded-md bg-secondary-container/50 px-2.5 py-1 text-sm font-semibold text-on-secondary-container"
                             }
                           >
                             {item.result}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-zinc-600">
+                        <td className="px-4 py-3.5 text-on-surface-variant">
                           {(item.probability * 100).toFixed(1)}%
                         </td>
                       </tr>
@@ -402,13 +451,13 @@ export default function AdminPage() {
                   </tbody>
                 </table>
               </div>
-              <div className="flex items-center justify-between border-t border-zinc-200 px-5 py-4">
-                <p className="text-sm text-zinc-500">
-                  Mostrando {fromItem}-{toItem} de {predictions.total} predicciones
+              <div className="flex items-center justify-between border-t border-outline-variant/70 px-6 py-4">
+                <p className="text-base text-on-surface-variant">
+                  Mostrando {fromItem}–{toItem} de {predictions.total} predicciones
                 </p>
                 <div className="flex gap-2">
                   <button
-                    className="h-9 rounded-md border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:text-zinc-400"
+                    className="h-11 rounded-lg border border-outline-variant bg-surface-lowest px-5 text-base font-semibold text-on-surface-variant transition hover:border-outline hover:text-on-surface disabled:cursor-not-allowed disabled:opacity-40"
                     type="button"
                     onClick={() => fetchPredictionsPage(currentPage - 1)}
                     disabled={currentPage === 0}
@@ -416,7 +465,7 @@ export default function AdminPage() {
                     Anterior
                   </button>
                   <button
-                    className="h-9 rounded-md border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:text-zinc-400"
+                    className="h-11 rounded-lg border border-outline-variant bg-surface-lowest px-5 text-base font-semibold text-on-surface-variant transition hover:border-outline hover:text-on-surface disabled:cursor-not-allowed disabled:opacity-40"
                     type="button"
                     onClick={() => fetchPredictionsPage(currentPage + 1)}
                     disabled={currentPage >= totalPages - 1}

@@ -3,7 +3,7 @@
 import { useState, useRef } from "react";
 
 export default function Home() {
-  const [edad, setEdad] = useState(65);
+  const [edad, setEdad] = useState<number | "">(65);
   const [generoFem, setGeneroFem] = useState(0);
   const [imageError, setImageError] = useState(false);
   const [inputMode, setInputMode] = useState<"audio" | "text">("audio");
@@ -153,6 +153,9 @@ export default function Home() {
         if (!audioBase64) {
           throw new Error("Grabe o suba un audio primero.");
         }
+        if (edad === "" || edad < 0 || edad > 120) {
+          throw new Error("Ingrese una edad válida (0-120).");
+        }
         endpoint = "/api/detectai/pipeline";
         payload = {
           edad,
@@ -171,6 +174,9 @@ export default function Home() {
       } else {
         if (!inputText.trim()) {
           throw new Error("Escriba una descripción primero.");
+        }
+        if (edad === "" || edad < 0 || edad > 120) {
+          throw new Error("Ingrese una edad válida (0-120).");
         }
         endpoint = "/api/detectai/pipeline/text";
         payload = {
@@ -226,11 +232,14 @@ export default function Home() {
               <span className="text-sm font-semibold text-zinc-700">Edad (0-120)</span>
               <input
                 className="w-32 rounded-md border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-100"
-                type="number"
-                min={0}
-                max={120}
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 value={edad}
-                onChange={(e) => setEdad(Number(e.target.value))}
+                onChange={(e) => {
+                  const val = e.target.value.replace(/\D/g, "");
+                  setEdad(val === "" ? "" : Math.min(120, Number(val)));
+                }}
               />
             </label>
             <fieldset>

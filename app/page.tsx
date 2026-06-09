@@ -55,10 +55,19 @@ export default function Home() {
         setAudioUrl(url);
         setAudioFormat("webm");
 
+        console.log("🎵 Audio blob creado:", {
+          size: blob.size,
+          type: blob.type,
+        });
+
         const reader = new FileReader();
         reader.onloadend = () => {
           const base64 = (reader.result as string).split(",")[1];
           setAudioBase64(base64);
+          console.log("✅ Base64 extraído:", {
+            length: base64.length,
+            preview: base64.substring(0, 50) + "...",
+          });
         };
         reader.readAsDataURL(blob);
 
@@ -96,10 +105,21 @@ export default function Home() {
     const ext = file.name.split(".").pop() ?? "wav";
     setAudioFormat(ext);
 
+    console.log("📁 Archivo subido:", {
+      name: file.name,
+      size: file.size,
+      type: file.type,
+      format: ext,
+    });
+
     const reader = new FileReader();
     reader.onloadend = () => {
       const base64 = (reader.result as string).split(",")[1];
       setAudioBase64(base64);
+      console.log("✅ Base64 del archivo:", {
+        length: base64.length,
+        preview: base64.substring(0, 50) + "...",
+      });
     };
     reader.readAsDataURL(file);
   };
@@ -140,6 +160,14 @@ export default function Home() {
           audio_base64: audioBase64,
           audio_format: audioFormat,
         };
+        console.log("📤 Enviando audio al backend:", {
+          endpoint,
+          edad,
+          genero_fem: generoFem,
+          audio_format: audioFormat,
+          audio_base64_length: audioBase64.length,
+          audio_base64_preview: audioBase64.substring(0, 50) + "...",
+        });
       } else {
         if (!inputText.trim()) {
           throw new Error("Escriba una descripción primero.");
@@ -158,8 +186,15 @@ export default function Home() {
         body: JSON.stringify(payload),
       });
 
+      console.log("📥 Respuesta del backend:", {
+        status: response.status,
+        statusText: response.statusText,
+        ok: response.ok,
+      });
+
       if (!response.ok) {
         const errorData = (await response.json().catch(() => null)) as { detail?: string } | null;
+        console.error("❌ Error del backend:", errorData);
         throw new Error(errorData?.detail ?? "No se pudo completar el análisis.");
       }
 

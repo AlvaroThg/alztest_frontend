@@ -25,6 +25,9 @@ export default function Home() {
     prediction: number;
     result: string;
     probability: number;
+    ai_text_probability: number | null;
+    ai_text_is_generated: boolean | null;
+    ai_text_label: string | null;
   } | null>(null);
   const [error, setError] = useState("");
 
@@ -568,6 +571,32 @@ export default function Home() {
                   />
                 </div>
               </div>
+
+              {result.ai_text_probability !== null && (
+                <div>
+                  <div className="flex items-end justify-between">
+                    <div>
+                      <p className="text-base font-semibold text-on-surface">Detección de texto IA</p>
+                      <p className={`text-sm font-medium ${result.ai_text_is_generated ? "text-violet-600" : "text-indigo-600"}`}>
+                        {result.ai_text_label}
+                      </p>
+                    </div>
+                    <p className={`text-display leading-none ${result.ai_text_is_generated ? "text-violet-600" : "text-indigo-600"}`}>
+                      {(result.ai_text_probability * 100).toFixed(1)}<span className="text-title text-on-surface-variant">%</span>
+                    </p>
+                  </div>
+                  <div className="mt-3 h-3.5 w-full overflow-hidden rounded-full bg-surface-container">
+                    <div
+                      className={
+                        result.ai_text_is_generated
+                          ? "h-full rounded-full bg-violet-500 transition-all duration-700"
+                          : "h-full rounded-full bg-indigo-500 transition-all duration-700"
+                      }
+                      style={{ width: `${result.ai_text_probability * 100}%` }}
+                    />
+                  </div>
+                </div>
+              )}
 
               {/* Biomarcadores */}
               <details className="group" open>

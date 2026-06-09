@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useRef } from "react";
 
 export default function Home() {
@@ -218,8 +219,16 @@ export default function Home() {
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
 
         <header className="rounded-lg border border-zinc-900 bg-zinc-950 px-6 py-5 shadow-sm">
-          <h1 className="text-3xl font-semibold text-white">DetectAI - Evaluación Cognitiva</h1>
-          <p className="mt-1 text-sm text-zinc-400">Detección de deterioro cognitivo mediante análisis del habla</p>
+          <div className="flex items-center gap-4">
+            <Image
+              src="/logo-full.png"
+              alt="CogniScan"
+              width={200}
+              height={60}
+              className="h-12 w-auto"
+            />
+          </div>
+          <p className="mt-2 text-sm text-zinc-400">Detección de deterioro cognitivo mediante análisis del habla</p>
         </header>
 
         <section className="rounded-lg border border-zinc-200 bg-white shadow-sm">

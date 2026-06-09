@@ -17,9 +17,6 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "CogniScan",
   description: "Interfaz de diagnostico conectada al backend FastAPI.",
-  icons: {
-    icon: "/favicon.png",
-  },
 };
 
 export default function RootLayout({

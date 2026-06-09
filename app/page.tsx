@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 type PatientData = Record<string, number>;
 
@@ -181,6 +181,27 @@ export default function Home() {
     useState<EmotionPredictionResponse | null>(null);
   const [emotionError, setEmotionError] = useState("");
   const [isEmotionLoading, setIsEmotionLoading] = useState(false);
+  const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
+  const [audioUrl, setAudioUrl] = useState<string>("");
+  const [audioBase64, setAudioBase64] = useState<string>("");
+  const [audioFormat, setAudioFormat] = useState<string>("wav");
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordingTime, setRecordingTime] = useState(0);
+  const [audioInputMode, setAudioInputMode] = useState<"record" | "file">("record");
+  const [pipelineEdad, setPipelineEdad] = useState(65);
+  const [pipelineGenero, setPipelineGenero] = useState(0);
+  const [pipelineResult, setPipelineResult] = useState<{
+    text_en: string;
+    features: { ttr: number; mlu: number; pausas: number; densidad_semantica: number };
+    prediction: number;
+    result: string;
+    probability: number;
+  } | null>(null);
+  const [pipelineError, setPipelineError] = useState("");
+  const [isPipelineLoading, setIsPipelineLoading] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const completedQuestions = patientFields.filter(
     (field) => patient[field] !== undefined && !Number.isNaN(patient[field]),
@@ -260,6 +281,97 @@ export default function Home() {
     } finally {
       setIsEmotionLoading(false);
     }
+  };
+
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60).toString().padStart(2, "0");
+    const s = (seconds % 60).toString().padStart(2, "0");
+    return `${m}:${s}`;
+  };
+
+  const startRecording = async () => {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mediaRecorder = new MediaRecorder(stream);
+    mediaRecorderRef.current = mediaRecorder;
+    chunksRef.current = [];
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data.size > 0) chunksRef.current.push(e.data);
+    };
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(chunksRef.current, { type: "audio/webm" });
+      setAudioBlob(blob);
+      setAudioUrl(URL.createObjectURL(blob));
+      setAudioFormat("webm");
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64 = (reader.result as string).split(",")[1];
+        setAudioBase64(base64);
+      };
+      reader.readAsDataURL(blob);
+      stream.getTracks().forEach((track) => track.stop());
+    };
+    mediaRecorder.start();
+    setIsRecording(true);
+    setRecordingTime(0);
+    timerRef.current = setInterval(() => {
+      setRecordingTime((t) => t + 1);
+    }, 1000);
+  };
+
+  const stopRecording = () => {
+    mediaRecorderRef.current?.stop();
+    setIsRecording(false);
+    if (timerRef.current) clearInterval(timerRef.current);
+  };
+
+  const handleFileUpload = async (file: File) => {
+    setAudioBlob(file);
+    setAudioUrl(URL.createObjectURL(file));
+    const ext = file.name.split(".").pop() ?? "wav";
+    setAudioFormat(ext);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64 = (reader.result as string).split(",")[1];
+      setAudioBase64(base64);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const submitPipeline = async () => {
+    if (!audioBase64) return;
+    setIsPipelineLoading(true);
+    setPipelineError("");
+    setPipelineResult(null);
+    try {
+      const response = await fetch("/api/detectai/pipeline", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          audio_base64: audioBase64,
+          audio_format: audioFormat,
+          edad: pipelineEdad,
+          genero_fem: pipelineGenero,
+        }),
+      });
+      if (!response.ok) {
+        const errorData = (await response.json().catch(() => null)) as { detail?: string } | null;
+        throw new Error(errorData?.detail ?? "No se pudo completar el analisis.");
+      }
+      const data = await response.json();
+      setPipelineResult(data);
+    } catch (err) {
+      setPipelineError(err instanceof Error ? err.message : "Error inesperado.");
+    } finally {
+      setIsPipelineLoading(false);
+    }
+  };
+
+  const clearAudio = () => {
+    setAudioBlob(null);
+    setAudioUrl("");
+    setAudioBase64("");
+    setAudioFormat("wav");
+    setRecordingTime(0);
   };
 
   return (
@@ -591,6 +703,290 @@ export default function Home() {
             {emotionError ? (
               <p className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
                 {emotionError}
+              </p>
+            ) : null}
+          </aside>
+        </section>
+
+        <section className="grid gap-6 lg:grid-cols-[1fr_360px]">
+          <div className="rounded-lg border border-zinc-200 bg-white shadow-sm">
+            <div className="border-b border-zinc-200 px-5 py-4">
+              <p className="text-sm font-semibold uppercase text-teal-700">
+                Seccion C · Deteccion de demencia por audio
+              </p>
+              <h2 className="mt-1 text-xl font-semibold text-zinc-950">
+                Analisis de audio
+              </h2>
+            </div>
+
+            <div className="p-5">
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  className={
+                    audioInputMode === "record"
+                      ? "h-9 rounded-md bg-teal-700 px-4 text-sm font-semibold text-white"
+                      : "h-9 rounded-md border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50"
+                  }
+                  onClick={() => setAudioInputMode("record")}
+                >
+                  Grabar audio
+                </button>
+                <button
+                  type="button"
+                  className={
+                    audioInputMode === "file"
+                      ? "h-9 rounded-md bg-teal-700 px-4 text-sm font-semibold text-white"
+                      : "h-9 rounded-md border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50"
+                  }
+                  onClick={() => setAudioInputMode("file")}
+                >
+                  Subir archivo
+                </button>
+              </div>
+
+              {audioInputMode === "record" ? (
+                <div className="mt-5 flex flex-col items-center gap-4">
+                  <button
+                    type="button"
+                    className={
+                      isRecording
+                        ? "flex size-20 items-center justify-center rounded-full bg-red-600 text-white shadow-lg transition hover:bg-red-700"
+                        : "flex size-20 items-center justify-center rounded-full bg-teal-700 text-white shadow-lg transition hover:bg-teal-800"
+                    }
+                    onClick={isRecording ? stopRecording : startRecording}
+                  >
+                    {isRecording ? (
+                      <svg className="size-8" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="6" y="6" width="4" height="12" rx="1" />
+                        <rect x="14" y="6" width="4" height="12" rx="1" />
+                      </svg>
+                    ) : (
+                      <svg className="size-8" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
+                        <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
+                      </svg>
+                    )}
+                  </button>
+                  {isRecording ? (
+                    <p className="text-lg font-semibold text-red-600">
+                      {formatTime(recordingTime)}
+                    </p>
+                  ) : null}
+                  <p className="text-sm text-zinc-500">
+                    {isRecording
+                      ? "Grabando... presiona para detener"
+                      : "Presiona el microfono para comenzar a grabar"}
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-5">
+                  <label className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed border-zinc-300 bg-zinc-50 p-8 transition hover:border-teal-500 hover:bg-teal-50">
+                    <svg className="size-8 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                      <polyline points="17 8 12 3 7 8" />
+                      <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                    <span className="text-sm font-medium text-zinc-600">
+                      Haz clic para seleccionar un archivo de audio
+                    </span>
+                    <input
+                      type="file"
+                      accept="audio/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleFileUpload(file);
+                      }}
+                    />
+                  </label>
+                </div>
+              )}
+
+              {audioBlob ? (
+                <div className="mt-4 flex flex-col gap-3">
+                  <audio controls src={audioUrl} className="w-full" />
+                  <button
+                    type="button"
+                    className="h-9 self-start rounded-md border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50"
+                    onClick={clearAudio}
+                  >
+                    Limpiar
+                  </button>
+                </div>
+              ) : null}
+
+              <div className="mt-6 space-y-5">
+                <p className="flex items-center gap-3">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-teal-700 text-sm font-semibold text-white">
+                    2
+                  </span>
+                  <span className="text-sm font-semibold text-zinc-900">
+                    Datos demograficos
+                  </span>
+                </p>
+
+                <label className="flex flex-col gap-2">
+                  <span className="text-sm font-semibold text-zinc-700">
+                    Edad (0-120)
+                  </span>
+                  <input
+                    className="w-32 rounded-md border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-950 outline-none transition focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-100"
+                    type="number"
+                    min={0}
+                    max={120}
+                    value={pipelineEdad}
+                    onChange={(e) => setPipelineEdad(Number(e.target.value))}
+                  />
+                </label>
+
+                <fieldset>
+                  <legend className="text-sm font-semibold text-zinc-700">
+                    Genero
+                  </legend>
+                  <div className="mt-2 flex gap-4">
+                    <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-700">
+                      <input
+                        type="radio"
+                        name="genero"
+                        checked={pipelineGenero === 0}
+                        onChange={() => setPipelineGenero(0)}
+                        className="accent-teal-700"
+                      />
+                      Masculino
+                    </label>
+                    <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-700">
+                      <input
+                        type="radio"
+                        name="genero"
+                        checked={pipelineGenero === 1}
+                        onChange={() => setPipelineGenero(1)}
+                        className="accent-teal-700"
+                      />
+                      Femenino
+                    </label>
+                  </div>
+                </fieldset>
+              </div>
+
+              <button
+                type="button"
+                className="mt-6 h-11 w-full rounded-md bg-teal-700 px-4 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-zinc-400"
+                onClick={submitPipeline}
+                disabled={isPipelineLoading || !audioBase64}
+              >
+                {isPipelineLoading ? "Analizando..." : "Analizar"}
+              </button>
+            </div>
+          </div>
+
+          <aside className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
+            <p className="text-sm font-semibold uppercase text-teal-700">
+              Resultado del analisis
+            </p>
+
+            {isPipelineLoading ? (
+              <div className="mt-5 flex flex-col items-center gap-3">
+                <div className="size-8 animate-spin rounded-full border-4 border-zinc-200 border-t-teal-700" />
+                <p className="text-sm font-medium text-zinc-500">Analizando...</p>
+              </div>
+            ) : null}
+
+            {pipelineResult ? (
+              <div className="mt-5 flex flex-col gap-4">
+                <div>
+                  <p className="text-sm font-medium text-zinc-500">
+                    Transcripcion (English)
+                  </p>
+                  <div className="mt-1 rounded-md border border-zinc-200 bg-zinc-50 p-3">
+                    <p className="text-sm leading-6 text-zinc-800">
+                      {pipelineResult.text_en}
+                    </p>
+                  </div>
+                </div>
+
+                <div>
+                  <p className="text-sm font-medium text-zinc-500">
+                    Resultado
+                  </p>
+                  <p
+                    className={
+                      pipelineResult.result === "Dementia"
+                        ? "mt-1 inline-block rounded-md bg-red-100 px-3 py-1 text-lg font-semibold text-red-700"
+                        : "mt-1 inline-block rounded-md bg-green-100 px-3 py-1 text-lg font-semibold text-teal-700"
+                    }
+                  >
+                    {pipelineResult.result}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-sm font-medium text-zinc-500">
+                    Probabilidad
+                  </p>
+                  <p className="mt-1 text-3xl font-semibold text-zinc-950">
+                    {(pipelineResult.probability * 100).toFixed(2)}%
+                  </p>
+                  <div className="mt-2 h-3 overflow-hidden rounded-full bg-zinc-100">
+                    <div
+                      className={
+                        pipelineResult.result === "Dementia"
+                          ? "h-full rounded-full bg-red-500"
+                          : "h-full rounded-full bg-teal-700"
+                      }
+                      style={{ width: `${pipelineResult.probability * 100}%` }}
+                    />
+                  </div>
+                </div>
+
+                <details className="group">
+                  <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-zinc-700">
+                    <svg
+                      className="size-4 transition group-open:rotate-90"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                    Features extraidas
+                  </summary>
+                  <div className="mt-3 grid grid-cols-2 gap-3">
+                    <div className="rounded-md border border-zinc-200 bg-zinc-50 p-3">
+                      <p className="text-xs font-medium text-zinc-500">TTR</p>
+                      <p className="text-lg font-semibold text-zinc-900">
+                        {pipelineResult.features.ttr.toFixed(4)}
+                      </p>
+                    </div>
+                    <div className="rounded-md border border-zinc-200 bg-zinc-50 p-3">
+                      <p className="text-xs font-medium text-zinc-500">MLU</p>
+                      <p className="text-lg font-semibold text-zinc-900">
+                        {pipelineResult.features.mlu.toFixed(4)}
+                      </p>
+                    </div>
+                    <div className="rounded-md border border-zinc-200 bg-zinc-50 p-3">
+                      <p className="text-xs font-medium text-zinc-500">Pausas</p>
+                      <p className="text-lg font-semibold text-zinc-900">
+                        {pipelineResult.features.pausas.toFixed(4)}
+                      </p>
+                    </div>
+                    <div className="rounded-md border border-zinc-200 bg-zinc-50 p-3">
+                      <p className="text-xs font-medium text-zinc-500">
+                        Densidad semantica
+                      </p>
+                      <p className="text-lg font-semibold text-zinc-900">
+                        {pipelineResult.features.densidad_semantica.toFixed(4)}
+                      </p>
+                    </div>
+                  </div>
+                </details>
+              </div>
+            ) : null}
+
+            {pipelineError ? (
+              <p className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                {pipelineError}
               </p>
             ) : null}
           </aside>

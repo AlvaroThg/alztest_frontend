@@ -148,7 +148,7 @@ export default function Home() {
         payload = {
           edad,
           genero_fem: generoFem,
-          text: inputText,
+          text_es: inputText,
         };
       }
 

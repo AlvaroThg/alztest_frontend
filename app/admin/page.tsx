@@ -386,7 +386,7 @@ export default function AdminPage() {
                         <td className="px-4 py-3">
                           <span
                             className={
-                              item.result === "Dementia"
+                              item.result === "Riesgo de Deterioro Cognitivo"
                                 ? "inline-block rounded-md bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700"
                                 : "inline-block rounded-md bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-700"
                             }

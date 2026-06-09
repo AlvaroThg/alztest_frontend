@@ -459,7 +459,7 @@ export default function Home() {
                 <p className="text-sm font-semibold text-zinc-700">Resultado</p>
                 <div
                   className={
-                    result.result === "Dementia"
+                    result.result === "Riesgo de Deterioro Cognitivo"
                       ? "mt-2 inline-block rounded-md border border-red-200 bg-red-50 px-3 py-1 text-lg font-semibold text-red-700"
                       : "mt-2 inline-block rounded-md border border-teal-200 bg-teal-50 px-3 py-1 text-lg font-semibold text-teal-700"
                   }
@@ -476,7 +476,7 @@ export default function Home() {
                 <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-zinc-100">
                   <div
                     className={
-                      result.result === "Dementia"
+                      result.result === "Riesgo de Deterioro Cognitivo"
                         ? "h-full rounded-full bg-red-500 transition-all"
                         : "h-full rounded-full bg-teal-700 transition-all"
                     }

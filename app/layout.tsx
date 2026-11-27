@@ -1,43 +1,61 @@
-import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
-import { Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
+
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteHeader } from "@/components/site/SiteHeader";
+import { THEME_STORAGE_KEY } from "@/lib/theme";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "CogniScan",
-  description: "Interfaz de diagnostico conectada al backend FastAPI.",
+  title: {
+    default: "alztest · Saberlo a tiempo",
+    template: "%s · alztest",
+  },
+  description:
+    "Una prueba de lenguaje de 90 segundos, desde tu casa. Describí una imagen y recibí gratis un semáforo sobre tu memoria. No es un diagnóstico: es un primer paso.",
+  openGraph: {
+    title: "alztest · Saberlo a tiempo",
+    description: "Prueba de lenguaje de 90 segundos, gratis y desde tu casa.",
+    locale: "es_BO",
+    type: "website",
+  },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f0f4f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#000080" },
+  ],
+};
+
+// Aplica el tema guardado antes de pintar la página (evita un parpadeo de color).
+const APPLY_SAVED_THEME = `try{var t=localStorage.getItem("${THEME_STORAGE_KEY}");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}`;
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es" className={`${inter.variable} h-full`}>
-      <body className="min-h-full flex flex-col bg-surface text-on-surface">
-        <header className="sticky top-0 z-30 border-b border-outline-variant/70 bg-surface-lowest/85 backdrop-blur-md">
-          <nav className="mx-auto flex w-full max-w-[1280px] items-center px-6 py-3 lg:px-8">
-            <Link href="/" className="flex items-center" aria-label="CogniScan — Inicio">
-              <Image
-                src="/logo.png"
-                alt="CogniScan"
-                width={40}
-                height={40}
-                className="h-10 w-auto"
-                priority
-              />
-            </Link>
-          </nav>
-        </header>
-        {children}
+    <html lang="es" className={`${jakarta.variable} h-full`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: APPLY_SAVED_THEME }} />
+      </head>
+      <body className="flex min-h-full flex-col">
+        <a
+          href="#contenido"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-paper"
+        >
+          Saltar al contenido
+        </a>
+        <SiteHeader />
+        <main id="contenido" className="flex-1">
+          {children}
+        </main>
+        <SiteFooter />
       </body>
     </html>
   );

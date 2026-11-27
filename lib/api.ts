@@ -25,7 +25,12 @@ export type ScreeningResult = {
   model_is_demo: boolean;
 };
 
-export type Person = { age: number; sex: Sex };
+export type Person = {
+  age: number;
+  sex: Sex;
+  /** La persona aceptó que se guarde el texto de su descripción (el audio nunca se guarda). */
+  allow_text_storage: boolean;
+};
 
 const BRIDGE = "/api/alztest";
 
@@ -45,11 +50,11 @@ export class FriendlyError extends Error {
   }
 }
 
-async function postJson<T>(path: string, body: unknown, headers: HeadersInit = {}): Promise<T> {
+async function sendJson<T>(method: "POST" | "PUT", path: string, body: unknown, headers: HeadersInit = {}): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${BRIDGE}${path}`, {
-      method: "POST",
+      method,
       headers: { "Content-Type": "application/json", ...headers },
       body: JSON.stringify(body),
     });
@@ -59,9 +64,32 @@ async function postJson<T>(path: string, body: unknown, headers: HeadersInit = {
   return readResponse<T>(response);
 }
 
+function postJson<T>(path: string, body: unknown, headers: HeadersInit = {}): Promise<T> {
+  return sendJson<T>("POST", path, body, headers);
+}
+
+export function putJson<T>(path: string, body: unknown, headers: HeadersInit = {}): Promise<T> {
+  return sendJson<T>("PUT", path, body, headers);
+}
+
 export async function getJson<T>(path: string, headers: HeadersInit = {}): Promise<T> {
   const response = await fetch(`${BRIDGE}${path}`, { headers });
   return readResponse<T>(response);
+}
+
+export async function deleteRequest(path: string, headers: HeadersInit = {}): Promise<void> {
+  const response = await fetch(`${BRIDGE}${path}`, { method: "DELETE", headers });
+  if (!response.ok) await readResponse(response);
+}
+
+/** Descarga un archivo (por ejemplo, el CSV del panel) y lo guarda en la computadora. */
+export async function downloadFile(path: string, filename: string, headers: HeadersInit = {}): Promise<void> {
+  const response = await fetch(`${BRIDGE}${path}`, { headers });
+  if (!response.ok) await readResponse(response);
+  const url = URL.createObjectURL(await response.blob());
+  const link = Object.assign(document.createElement("a"), { href: url, download: filename });
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 async function readResponse<T>(response: Response): Promise<T> {

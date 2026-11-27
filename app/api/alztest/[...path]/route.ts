@@ -2,30 +2,42 @@ import { NextRequest, NextResponse } from "next/server";
 
 // Puente entre el navegador y la API de alztest.
 //
-// Antes había 8 archivos casi iguales (uno por ruta). Ahora hay uno solo con
-// una lista de rutas permitidas: si la API suma una ruta, se agrega acá.
-// Nada fuera de la lista llega a la API.
+// Un solo archivo con una lista de rutas permitidas: si la API suma una ruta,
+// se agrega acá. Nada fuera de la lista llega a la API.
 
 const API_URL = process.env.ALZTEST_API_URL ?? "http://localhost:8988";
 
-const ALLOWED_ROUTES: Record<string, "GET" | "POST"> = {
-  "screenings/audio": "POST",
-  "screenings/text": "POST",
-  "auth/login": "POST",
-  "admin/summary": "GET",
-  "admin/screenings": "GET",
-  "admin/model": "GET",
-};
+type Method = "GET" | "POST" | "PUT" | "DELETE";
+
+// Un id de prueba es un UUID: solo letras, números y guiones.
+const ID = "[0-9a-fA-F-]{36}";
+
+const ALLOWED_ROUTES: { pattern: RegExp; method: Method }[] = [
+  { pattern: /^screenings\/audio$/, method: "POST" },
+  { pattern: /^screenings\/text$/, method: "POST" },
+  { pattern: /^auth\/login$/, method: "POST" },
+  { pattern: /^admin\/summary$/, method: "GET" },
+  { pattern: /^admin\/screenings$/, method: "GET" },
+  { pattern: new RegExp(`^admin/screenings/${ID}$`), method: "GET" },
+  { pattern: new RegExp(`^admin/screenings/${ID}$`), method: "DELETE" },
+  { pattern: new RegExp(`^admin/screenings/${ID}/label$`), method: "PUT" },
+  { pattern: /^admin\/export\/dataset\.csv$/, method: "GET" },
+  { pattern: /^admin\/model$/, method: "GET" },
+];
 
 // La transcripción puede tardar: se espera hasta 2 minutos.
 const TIMEOUT_MS = 120_000;
 
 type RouteParams = { params: Promise<{ path: string[] }> };
 
+function isAllowed(route: string, method: string) {
+  return ALLOWED_ROUTES.some((allowed) => allowed.method === method && allowed.pattern.test(route));
+}
+
 async function forward(request: NextRequest, { params }: RouteParams) {
   const route = (await params).path.join("/");
 
-  if (ALLOWED_ROUTES[route] !== request.method) {
+  if (!isAllowed(route, request.method)) {
     return NextResponse.json({ detail: "Ruta no disponible." }, { status: 404 });
   }
 
@@ -36,16 +48,34 @@ async function forward(request: NextRequest, { params }: RouteParams) {
   const authorization = request.headers.get("authorization");
   if (authorization) headers.set("Authorization", authorization);
 
+  const hasBody = request.method === "POST" || request.method === "PUT";
+
   try {
     const response = await fetch(target, {
       method: request.method,
       headers,
-      body: request.method === "POST" ? await request.text() : undefined,
+      body: hasBody ? await request.text() : undefined,
       signal: AbortSignal.timeout(TIMEOUT_MS),
       cache: "no-store",
     });
-    const isJson = (response.headers.get("content-type") ?? "").includes("application/json");
-    const body = isJson ? await response.json() : { detail: "La API respondió algo inesperado." };
+
+    if (response.status === 204) return new NextResponse(null, { status: 204 });
+
+    const contentType = response.headers.get("content-type") ?? "";
+    if (contentType.includes("text/csv")) {
+      // Archivos para descargar (el dataset del panel): pasan tal cual.
+      return new NextResponse(await response.text(), {
+        status: response.status,
+        headers: {
+          "Content-Type": contentType,
+          "Content-Disposition": response.headers.get("content-disposition") ?? "attachment",
+        },
+      });
+    }
+
+    const body = contentType.includes("application/json")
+      ? await response.json()
+      : { detail: "La API respondió algo inesperado." };
     return NextResponse.json(body, { status: response.status });
   } catch (error) {
     const timedOut = error instanceof Error && error.name === "TimeoutError";
@@ -60,4 +90,4 @@ async function forward(request: NextRequest, { params }: RouteParams) {
   }
 }
 
-export { forward as GET, forward as POST };
+export { forward as DELETE, forward as GET, forward as POST, forward as PUT };

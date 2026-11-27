@@ -28,9 +28,12 @@ type Props = {
 export function AboutYouStep({ initial, onContinue }: Props) {
   const [ageText, setAgeText] = useState(initial ? String(initial.age) : "");
   const [sex, setSex] = useState<Sex | null>(initial?.sex ?? null);
+  // Desmarcada por defecto: guardar el texto es opcional y la persona lo elige.
+  const [allowTextStorage, setAllowTextStorage] = useState(initial?.allow_text_storage ?? false);
   const [showErrors, setShowErrors] = useState(false);
   const ageId = useId();
   const ageHelpId = useId();
+  const consentHelpId = useId();
 
   const age = Number(ageText);
   const ageIsValid = ageText !== "" && age >= MIN_AGE && age <= MAX_AGE;
@@ -41,7 +44,7 @@ export function AboutYouStep({ initial, onContinue }: Props) {
       setShowErrors(true);
       return;
     }
-    onContinue({ age, sex });
+    onContinue({ age, sex, allow_text_storage: allowTextStorage });
   }
 
   return (
@@ -99,6 +102,26 @@ export function AboutYouStep({ initial, onContinue }: Props) {
           </div>
           {showErrors && sex === null && <p className="mt-2 text-base font-semibold text-risk">Elegí una opción.</p>}
         </fieldset>
+
+        <div className="border-t border-line pt-6">
+          <label className="flex cursor-pointer items-start gap-4">
+            <input
+              type="checkbox"
+              checked={allowTextStorage}
+              onChange={(event) => setAllowTextStorage(event.target.checked)}
+              aria-describedby={consentHelpId}
+              className="mt-1 size-6 shrink-0 accent-ink"
+            />
+            <span className="text-lg font-semibold">
+              Acepto que se guarde el texto de mi descripción para mejorar alztest{" "}
+              <span className="font-normal text-ink-soft">(opcional)</span>
+            </span>
+          </label>
+          <p id={consentHelpId} className="mt-2 pl-10 text-base text-ink-soft">
+            Tu voz nunca se guarda. Si marcás esta casilla, guardamos solo el texto de lo que dijiste, sin tu nombre.
+            Si no la marcás, la prueba funciona igual.
+          </p>
+        </div>
       </div>
 
       <ul className="mt-8 grid gap-3 sm:grid-cols-3">

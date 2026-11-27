@@ -3,18 +3,19 @@ import { BookOpen, EyeOff, UserX } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 
 // Cada afirmación de esta sección es verificable en el backend:
-// - no se guarda audio ni texto: app/db/models.py (tabla screenings)
+// - el audio nunca se guarda; el texto, solo con la casilla marcada:
+//   app/db/models.py (tabla screenings) y app/services/screening_service.py
 // - no se pide nombre ni correo: app/api/schemas.py (solo edad y sexo)
 const PROMISES = [
   {
     icon: EyeOff,
     title: "No guardamos tu voz",
-    text: "Tu grabación solo se usa para pasarla a texto. Nosotros no la guardamos, ni tampoco lo que dijiste.",
+    text: "Tu grabación solo se usa para pasarla a texto y se descarta. El texto de lo que dijiste se guarda únicamente si marcás que estás de acuerdo, para mejorar alztest.",
   },
   {
     icon: UserX,
     title: "No sabemos quién sos",
-    text: "No pedimos nombre, correo ni teléfono. Solo guardamos el color del resultado, tu edad y tu sexo, para estadísticas.",
+    text: "No pedimos nombre, correo ni teléfono. Guardamos el color del resultado, las señales medidas, tu edad y tu sexo, para estadísticas.",
   },
   {
     icon: BookOpen,

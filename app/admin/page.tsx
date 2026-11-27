@@ -1,15 +1,15 @@
 "use client";
 
-import { LogOut } from "lucide-react";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { ChevronDown, Download, LogOut, Trash2, TriangleAlert } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/Button";
-import { FriendlyError, getJson, login } from "@/lib/api";
+import { deleteRequest, downloadFile, FriendlyError, getJson, login, putJson } from "@/lib/api";
 import { RISK_COPY, RISK_ORDER } from "@/lib/risk-copy";
 
-// Panel interno del equipo: cuántas pruebas hubo, con qué resultado y qué
-// modelo está activo. El token se guarda en sessionStorage: se borra al
-// cerrar la pestaña.
+// Panel interno del equipo: cuántas pruebas hubo, con qué resultado, qué
+// modelo está activo y qué pruebas sirven para reentrenarlo. El token se
+// guarda en sessionStorage: se borra al cerrar la pestaña.
 
 const TOKEN_KEY = "alztest_admin_token";
 const PAGE_SIZE = 20;
@@ -19,7 +19,22 @@ type Summary = {
   by_risk_level: Record<string, number>;
   by_input_mode: Record<string, number>;
   last_30_days: { day: string; count: number }[];
+  with_out_of_range: number;
+  with_transcript: number;
+  labeled: number;
 };
+
+type LabelGroup = "control" | "deterioro" | "simulado";
+
+const LABEL_OPTIONS: { value: LabelGroup; label: string; help: string }[] = [
+  { value: "control", label: "Control", help: "Persona sin deterioro conocido." },
+  { value: "deterioro", label: "Deterioro", help: "Persona con diagnóstico de deterioro cognitivo." },
+  {
+    value: "simulado",
+    label: "Simulado",
+    help: "Alguien del equipo imitando el habla con deterioro. No se usa para entrenar salvo que se pida.",
+  },
+];
 
 type ScreeningRow = {
   id: string;
@@ -30,6 +45,16 @@ type ScreeningRow = {
   risk_level: "green" | "amber" | "red";
   probability: number;
   model_version: string;
+  out_of_range_count: number;
+  has_transcript: boolean;
+  label_group: LabelGroup | null;
+  participant_ref: string | null;
+};
+
+type ScreeningDetail = ScreeningRow & {
+  transcript: string | null;
+  features: Record<string, number>;
+  out_of_range_signals: string[];
 };
 
 type ScreeningPage = { total: number; items: ScreeningRow[] };
@@ -144,12 +169,14 @@ function Dashboard({ token, onSignOut }: { token: string; onSignOut: () => void 
   const [model, setModel] = useState<ModelInfo | null>(null);
   const [page, setPage] = useState<ScreeningPage | null>(null);
   const [pageNumber, setPageNumber] = useState(0);
+  const [openId, setOpenId] = useState<string | null>(null);
+  // Cambia cada vez que se etiqueta o borra una prueba, para volver a pedir los datos.
+  const [refreshKey, setRefreshKey] = useState(0);
   const [error, setError] = useState("");
 
-  const fetchWithToken = useCallback(
-    <T,>(path: string) => getJson<T>(path, { Authorization: `Bearer ${token}` }),
-    [token],
-  );
+  const authorization = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
+  const fetchWithToken = useCallback(<T,>(path: string) => getJson<T>(path, authorization), [authorization]);
+  const refresh = useCallback(() => setRefreshKey((key) => key + 1), []);
 
   useEffect(() => {
     Promise.all([fetchWithToken<Summary>("/admin/summary"), fetchWithToken<ModelInfo>("/admin/model")])
@@ -158,14 +185,28 @@ function Dashboard({ token, onSignOut }: { token: string; onSignOut: () => void 
         setModel(modelData);
       })
       .catch(() => onSignOut()); // token vencido: volver a iniciar sesión
-  }, [fetchWithToken, onSignOut]);
+  }, [fetchWithToken, onSignOut, refreshKey]);
 
   useEffect(() => {
     fetchWithToken<ScreeningPage>(`/admin/screenings?skip=${pageNumber * PAGE_SIZE}&limit=${PAGE_SIZE}`)
       .then(setPage)
       .catch((caught) => setError(caught instanceof Error ? caught.message : "Error al cargar las pruebas."));
-  }, [fetchWithToken, pageNumber]);
+  }, [fetchWithToken, pageNumber, refreshKey]);
 
+  async function exportDataset() {
+    setError("");
+    try {
+      await downloadFile("/admin/export/dataset.csv", "alztest_live.csv", authorization);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "No pudimos exportar el dataset.");
+    }
+  }
+
+  const featureLabels: Record<string, string> = Object.fromEntries(
+    (model?.features ?? []).map((feature) => [feature.name, feature.label]),
+  );
+  const outOfRangeShare =
+    summary && summary.total > 0 ? Math.round((100 * summary.with_out_of_range) / summary.total) : 0;
   const busiestDay = Math.max(1, ...(summary?.last_30_days.map((item) => item.count) ?? [1]));
   const totalPages = page ? Math.max(1, Math.ceil(page.total / PAGE_SIZE)) : 1;
 
@@ -216,6 +257,40 @@ function Dashboard({ token, onSignOut }: { token: string; onSignOut: () => void 
         </div>
       </section>
 
+      {/* Datos para reentrenar */}
+      <section className="rounded-xl border border-line p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 className="text-title">Datos para reentrenar</h2>
+            <p className="max-w-2xl text-base text-ink-soft">
+              Solo se guarda el texto de quien marcó la casilla de consentimiento. Etiquetá cada prueba abriéndola en el
+              historial y exportá el dataset para entrenar con <code className="font-mono">training/train_model.py</code>.
+            </p>
+          </div>
+          <Button variant="secondary" onClick={exportDataset} disabled={!summary?.labeled}>
+            <Download className="size-5" aria-hidden />
+            Exportar dataset (CSV)
+          </Button>
+        </div>
+        <dl className="mt-6 grid gap-4 sm:grid-cols-3">
+          <Metric label="Con texto guardado" value={summary?.with_transcript} decimals={0} />
+          <Metric label="Etiquetadas (listas para entrenar)" value={summary?.labeled} decimals={0} />
+          <Metric
+            label="Con señales fuera de rango"
+            value={summary?.with_out_of_range}
+            decimals={0}
+            suffix={summary ? ` (${outOfRangeShare}%)` : ""}
+          />
+        </dl>
+        {outOfRangeShare >= 20 && (
+          <p className="mt-4 flex items-start gap-2 rounded-md bg-tint p-4 text-base">
+            <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
+            Muchas pruebas traen valores que el modelo no vio al entrenar: el habla real se aleja de los datos de
+            entrenamiento. Conviene reentrenar con las pruebas etiquetadas.
+          </p>
+        )}
+      </section>
+
       {/* Historial */}
       <section className="overflow-hidden rounded-xl border border-line">
         <h2 className="border-b border-line px-6 py-5 text-title">Historial</h2>
@@ -223,8 +298,8 @@ function Dashboard({ token, onSignOut }: { token: string; onSignOut: () => void 
           <table className="w-full text-left text-base">
             <thead className="bg-tint">
               <tr>
-                {["Código", "Fecha", "Edad", "Sexo", "Modo", "Resultado", "Puntaje"].map((title) => (
-                  <th key={title} className="px-5 py-3.5 font-bold">
+                {HISTORY_COLUMNS.map((title) => (
+                  <th key={title} className="whitespace-nowrap px-5 py-3.5 font-bold">
                     {title}
                   </th>
                 ))}
@@ -232,20 +307,16 @@ function Dashboard({ token, onSignOut }: { token: string; onSignOut: () => void 
             </thead>
             <tbody>
               {(page?.items ?? []).map((item) => (
-                <tr key={item.id} className="border-t border-line">
-                  <td className="px-5 py-3.5 font-mono font-bold">{item.id.slice(0, 8).toUpperCase()}</td>
-                  <td className="px-5 py-3.5 text-ink-soft">{new Date(item.created_at).toLocaleString("es-BO")}</td>
-                  <td className="px-5 py-3.5">{item.age}</td>
-                  <td className="px-5 py-3.5">{item.sex === "female" ? "Mujer" : "Hombre"}</td>
-                  <td className="px-5 py-3.5">{item.input_mode === "audio" ? "Voz" : "Texto"}</td>
-                  <td className="px-5 py-3.5">
-                    <span className="inline-flex items-center gap-2 font-semibold">
-                      <span className={`size-3 rounded-full ${RISK_COPY[item.risk_level].dotClass}`} aria-hidden />
-                      {RISK_COPY[item.risk_level].title}
-                    </span>
-                  </td>
-                  <td className="px-5 py-3.5 tabular-nums">{item.probability.toFixed(2)}</td>
-                </tr>
+                <HistoryRow
+                  key={item.id}
+                  item={item}
+                  isOpen={openId === item.id}
+                  onToggle={() => setOpenId((current) => (current === item.id ? null : item.id))}
+                  fetchDetail={() => fetchWithToken<ScreeningDetail>(`/admin/screenings/${item.id}`)}
+                  authorization={authorization}
+                  featureLabels={featureLabels}
+                  onChanged={refresh}
+                />
               ))}
             </tbody>
           </table>
@@ -307,11 +378,236 @@ function StatCard({ label, value, dotClass }: { label: string; value?: number; d
   );
 }
 
-function Metric({ label, value }: { label: string; value: unknown }) {
+function Metric({
+  label,
+  value,
+  decimals = 3,
+  suffix = "",
+}: {
+  label: string;
+  value: unknown;
+  decimals?: number;
+  suffix?: string;
+}) {
   return (
     <div>
       <dt className="text-base text-ink-soft">{label}</dt>
-      <dd className="text-headline">{typeof value === "number" ? value.toFixed(3) : "—"}</dd>
+      <dd className="text-headline">
+        {typeof value === "number" ? value.toFixed(decimals) : "—"}
+        {typeof value === "number" && suffix && <span className="text-lg text-ink-soft">{suffix}</span>}
+      </dd>
+    </div>
+  );
+}
+
+const HISTORY_COLUMNS = ["", "Código", "Fecha", "Edad", "Sexo", "Modo", "Resultado", "Puntaje", "Fuera de rango", "Texto", "Etiqueta"];
+
+const LABEL_NAMES: Record<LabelGroup, string> = { control: "Control", deterioro: "Deterioro", simulado: "Simulado" };
+
+type HistoryRowProps = {
+  item: ScreeningRow;
+  isOpen: boolean;
+  onToggle: () => void;
+  fetchDetail: () => Promise<ScreeningDetail>;
+  authorization: HeadersInit;
+  featureLabels: Record<string, string>;
+  onChanged: () => void;
+};
+
+function HistoryRow({ item, isOpen, onToggle, fetchDetail, authorization, featureLabels, onChanged }: HistoryRowProps) {
+  const cell = "px-5 py-3.5";
+  return (
+    <>
+      <tr className="border-t border-line">
+        <td className={cell}>
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={isOpen}
+            aria-label={isOpen ? "Cerrar detalle" : "Ver detalle y etiquetar"}
+            className="grid size-9 place-items-center rounded-md hover:bg-tint"
+          >
+            <ChevronDown className={`size-5 transition ${isOpen ? "rotate-180" : ""}`} aria-hidden />
+          </button>
+        </td>
+        <td className={`${cell} font-mono font-bold`}>{item.id.slice(0, 8).toUpperCase()}</td>
+        <td className={`${cell} whitespace-nowrap text-ink-soft`}>{new Date(item.created_at).toLocaleString("es-BO")}</td>
+        <td className={cell}>{item.age}</td>
+        <td className={cell}>{item.sex === "female" ? "Mujer" : "Hombre"}</td>
+        <td className={cell}>{item.input_mode === "audio" ? "Voz" : "Texto"}</td>
+        <td className={cell}>
+          <span className="inline-flex items-center gap-2 whitespace-nowrap font-semibold">
+            <span className={`size-3 rounded-full ${RISK_COPY[item.risk_level].dotClass}`} aria-hidden />
+            {RISK_COPY[item.risk_level].title}
+          </span>
+        </td>
+        <td className={`${cell} tabular-nums`}>{item.probability.toFixed(3)}</td>
+        <td className={cell}>
+          {item.out_of_range_count > 0 ? (
+            <span className="inline-flex items-center gap-1.5 font-semibold" title="Señales con valores que el modelo no vio al entrenar">
+              <TriangleAlert className="size-4" aria-hidden />
+              {item.out_of_range_count}
+            </span>
+          ) : (
+            <span className="text-ink-soft">—</span>
+          )}
+        </td>
+        <td className={cell}>{item.has_transcript ? "Sí" : <span className="text-ink-soft">No</span>}</td>
+        <td className={cell}>
+          {item.label_group ? (
+            <span className="whitespace-nowrap font-semibold">
+              {LABEL_NAMES[item.label_group]}
+              {item.participant_ref && <span className="font-normal text-ink-soft"> · {item.participant_ref}</span>}
+            </span>
+          ) : (
+            <span className="text-ink-soft">—</span>
+          )}
+        </td>
+      </tr>
+      {isOpen && (
+        <tr className="border-t border-line bg-tint/50">
+          <td colSpan={HISTORY_COLUMNS.length} className="px-6 py-6">
+            <ScreeningDetailPanel
+              fetchDetail={fetchDetail}
+              authorization={authorization}
+              featureLabels={featureLabels}
+              onChanged={onChanged}
+            />
+          </td>
+        </tr>
+      )}
+    </>
+  );
+}
+
+type DetailPanelProps = Pick<HistoryRowProps, "fetchDetail" | "authorization" | "featureLabels" | "onChanged">;
+
+function ScreeningDetailPanel({ fetchDetail, authorization, featureLabels, onChanged }: DetailPanelProps) {
+  const [detail, setDetail] = useState<ScreeningDetail | null>(null);
+  const [labelGroup, setLabelGroup] = useState<LabelGroup | "">("");
+  const [participantRef, setParticipantRef] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    fetchDetail()
+      .then((data) => {
+        setDetail(data);
+        setLabelGroup(data.label_group ?? "");
+        setParticipantRef(data.participant_ref ?? "");
+      })
+      .catch((caught) => setMessage(caught instanceof Error ? caught.message : "No pudimos cargar la prueba."));
+  }, [fetchDetail]);
+
+  if (!detail) {
+    return message ? <p className="font-semibold text-risk">{message}</p> : <div className="skeleton h-24 w-full" />;
+  }
+
+  async function saveLabel() {
+    if (!detail) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const updated = await putJson<ScreeningDetail>(
+        `/admin/screenings/${detail.id}/label`,
+        { label_group: labelGroup || null, participant_ref: participantRef || null },
+        authorization,
+      );
+      setDetail(updated);
+      setMessage("Etiqueta guardada.");
+      onChanged();
+    } catch (caught) {
+      setMessage(caught instanceof Error ? caught.message : "No pudimos guardar la etiqueta.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove() {
+    if (!detail || !window.confirm("¿Borrar esta prueba? No se puede deshacer.")) return;
+    setBusy(true);
+    try {
+      await deleteRequest(`/admin/screenings/${detail.id}`, authorization);
+      onChanged();
+    } catch (caught) {
+      setMessage(caught instanceof Error ? caught.message : "No pudimos borrar la prueba.");
+      setBusy(false);
+    }
+  }
+
+  const selectedHelp = LABEL_OPTIONS.find((option) => option.value === labelGroup)?.help;
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+      <div>
+        <h3 className="font-bold">Lo que dijo</h3>
+        {detail.transcript ? (
+          <p className="mt-2 rounded-md border border-line bg-paper p-4 text-base">{detail.transcript}</p>
+        ) : (
+          <p className="mt-2 text-base text-ink-soft">
+            No se guardó el texto: la persona no marcó la casilla de consentimiento. Esta prueba no sirve para entrenar.
+          </p>
+        )}
+        {detail.out_of_range_signals.length > 0 && (
+          <p className="mt-4 flex items-start gap-2 text-base">
+            <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
+            <span>
+              Fuera del rango que conoce el modelo:{" "}
+              <strong>{detail.out_of_range_signals.map((name) => featureLabels[name] ?? name).join(", ")}</strong>. El
+              resultado se calculó con el borde del rango.
+            </span>
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-4">
+        <h3 className="font-bold">Etiqueta para entrenar</h3>
+        <label className="block text-base font-semibold">
+          Grupo
+          <select
+            value={labelGroup}
+            onChange={(event) => setLabelGroup(event.target.value as LabelGroup | "")}
+            disabled={!detail.transcript}
+            className="mt-1 block h-12 w-full rounded-md border-2 border-line bg-paper px-3 text-base"
+          >
+            <option value="">Sin etiqueta</option>
+            {LABEL_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        {selectedHelp && <p className="-mt-2 text-sm text-ink-soft">{selectedHelp}</p>}
+        <label className="block text-base font-semibold">
+          Quién la hizo (apodo, opcional)
+          <input
+            value={participantRef}
+            onChange={(event) => setParticipantRef(event.target.value.slice(0, 100))}
+            disabled={!detail.transcript}
+            placeholder="Ej.: alvaro"
+            className="mt-1 block h-12 w-full rounded-md border-2 border-line bg-paper px-3 text-base"
+          />
+          <span className="mt-1 block text-sm font-normal text-ink-soft">
+            Usá el mismo apodo en todas las pruebas de una persona: así no quedan repartidas entre entrenamiento y
+            prueba final.
+          </span>
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={saveLabel} disabled={busy || !detail.transcript}>
+            Guardar etiqueta
+          </Button>
+          <Button variant="secondary" onClick={remove} disabled={busy}>
+            <Trash2 className="size-5" aria-hidden />
+            Borrar prueba
+          </Button>
+        </div>
+        {message && (
+          <p role="status" className="text-base font-semibold">
+            {message}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

@@ -13,7 +13,7 @@ const QUESTIONS = [
   {
     question: "¿Cómo funciona la inteligencia artificial?",
     answer:
-      "Tu descripción se convierte en texto y medimos diez señales del lenguaje: variedad de palabras, largo de las frases, dudas, repeticiones, cuántos detalles de la imagen nombrás, entre otras. Un modelo aprendió qué combinación de esas señales aparece con más frecuencia cuando hay deterioro cognitivo.",
+      "Tu descripción se convierte en texto y medimos nueve señales del lenguaje: variedad de palabras, dudas, repeticiones, palabras vagas, cuántos detalles de la imagen nombrás, entre otras. Un modelo aprendió qué combinación de esas señales aparece con más frecuencia cuando hay deterioro cognitivo.",
   },
   {
     question: "¿Y si el resultado se equivoca?",
@@ -41,7 +41,7 @@ const QUESTIONS = [
   {
     question: "¿Con qué datos aprendió el modelo?",
     answer:
-      "alztest está en etapa piloto. Las señales que mide vienen de décadas de investigación sobre el lenguaje y el deterioro cognitivo, en especial con la lámina Cookie Theft. El modelo de esta versión se entrenó con ejemplos de práctica construidos a partir de esa investigación, y lo vamos a reentrenar con datos clínicos reales.",
+      "alztest está en etapa piloto. Las señales que mide vienen de décadas de investigación sobre el lenguaje y el deterioro cognitivo, en especial con la lámina Cookie Theft. El modelo de esta versión se entrenó con ejemplos de práctica construidos a partir de esa investigación y ajustados para parecerse a lo publicado. Lo vamos a reentrenar con datos reales: por eso, si aceptás, guardamos el texto de tu descripción (nunca el audio).",
   },
 ];
 

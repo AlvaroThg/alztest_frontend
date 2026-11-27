@@ -1,6 +1,21 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+
+import { PulseIndicator } from "@/components/screening/PulseIndicator";
+
+// La escena 3D (un cerebro del que sale información hacia una hoja de test) se
+// descarga recién cuando aparece esta pantalla, y nunca en el servidor.
+// Mientras tanto, y si el navegador no puede dibujar en 3D, se ven las ondas.
+const BrainScene = dynamic(() => import("@/components/screening/BrainScene").then((module) => module.BrainScene), {
+  ssr: false,
+  loading: () => (
+    <div className="grid size-full place-items-center">
+      <PulseIndicator />
+    </div>
+  ),
+});
 
 // Mensajes que se van alternando mientras se analiza: la espera se siente
 // más corta cuando la persona sabe qué está pasando.
@@ -21,13 +36,11 @@ export function AnalyzingState() {
   }, []);
 
   return (
-    <div className="flex flex-col items-center py-20 text-center" role="status">
-      <span className="relative flex size-24 items-center justify-center" aria-hidden>
-        <span className="absolute inset-0 animate-soft-pulse rounded-full bg-ink/30" />
-        <span className="absolute inset-3 animate-soft-pulse rounded-full bg-ink/30 [animation-delay:400ms]" />
-        <span className="size-8 rounded-full bg-ink" />
-      </span>
-      <p className="mt-10 text-headline">Un momento</p>
+    <div className="flex flex-col items-center py-6 text-center sm:py-10" role="status">
+      <div className="aspect-[4/5] w-full max-w-sm sm:aspect-[16/9] sm:max-w-3xl" aria-hidden>
+        <BrainScene />
+      </div>
+      <p className="mt-6 text-headline">Un momento</p>
       <p className="mt-3 text-lead text-ink-soft" aria-live="polite">
         {MESSAGES[index]}
       </p>

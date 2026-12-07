@@ -11,9 +11,9 @@ export function ReportOffer() {
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div>
             <p className="text-eyebrow text-ink-soft">Informe para tu médico</p>
-            <h2 className="mt-3 text-display text-balance">Llegá a la consulta con algo concreto.</h2>
+            <h2 className="mt-3 text-display text-balance">Llega a la consulta con algo concreto.</h2>
             <p className="mt-5 text-lead text-ink-soft">
-              El semáforo es gratis. Si querés ir un paso más allá, el informe ordena lo que encontramos para que tu
+              El semáforo es gratis. Si quieres ir un paso más allá, el informe ordena lo que encontramos para que tu
               médico lo pueda leer en minutos.
             </p>
             <ButtonLink href="/prueba" size="lg" className="mt-9">
@@ -44,7 +44,7 @@ export function ReportOffer() {
               ))}
             </ul>
             <p className="mt-8 border-t border-line pt-6 text-base text-ink-soft">
-              Lo pedís después de ver tu semáforo, solo si lo necesitás.
+              Lo pides después de ver tu semáforo, solo si lo necesitas.
             </p>
           </div>
         </div>

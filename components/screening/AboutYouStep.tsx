@@ -15,8 +15,8 @@ const SEX_OPTIONS: { value: Sex; label: string }[] = [
 ];
 
 const TIPS = [
-  { icon: VolumeX, text: "Buscá un lugar sin ruido." },
-  { icon: Headphones, text: "Tené el micrófono cerca." },
+  { icon: VolumeX, text: "Busca un lugar sin ruido." },
+  { icon: Headphones, text: "Ten el micrófono cerca." },
   { icon: Smile, text: "No hay respuestas buenas ni malas." },
 ];
 
@@ -57,7 +57,7 @@ export function AboutYouStep({ initial, onContinue }: Props) {
       <div className="mt-10 grid gap-8 rounded-xl border border-line p-6 sm:p-8">
         <div>
           <label htmlFor={ageId} className="text-lg font-bold">
-            ¿Cuántos años tenés?
+            ¿Cuántos años tienes?
           </label>
           <input
             id={ageId}
@@ -71,7 +71,7 @@ export function AboutYouStep({ initial, onContinue }: Props) {
             placeholder="Ej.: 58"
           />
           <p id={ageHelpId} className={`mt-2 text-base ${showErrors && !ageIsValid ? "font-semibold text-risk" : "text-ink-soft"}`}>
-            {showErrors && !ageIsValid ? `Escribí una edad entre ${MIN_AGE} y ${MAX_AGE} años.` : "En años cumplidos."}
+            {showErrors && !ageIsValid ? `Escribe una edad entre ${MIN_AGE} y ${MAX_AGE} años.` : "En años cumplidos."}
           </p>
         </div>
 
@@ -100,7 +100,7 @@ export function AboutYouStep({ initial, onContinue }: Props) {
               );
             })}
           </div>
-          {showErrors && sex === null && <p className="mt-2 text-base font-semibold text-risk">Elegí una opción.</p>}
+          {showErrors && sex === null && <p className="mt-2 text-base font-semibold text-risk">Elige una opción.</p>}
         </fieldset>
 
         <div className="border-t border-line pt-6">
@@ -118,8 +118,8 @@ export function AboutYouStep({ initial, onContinue }: Props) {
             </span>
           </label>
           <p id={consentHelpId} className="mt-2 pl-10 text-base text-ink-soft">
-            Tu voz nunca se guarda. Si marcás esta casilla, guardamos solo el texto de lo que dijiste, sin tu nombre.
-            Si no la marcás, la prueba funciona igual.
+            Tu voz nunca se guarda. Si marcas esta casilla, guardamos solo el texto de lo que dijiste, sin tu nombre.
+            Si no la marcas, la prueba funciona igual.
           </p>
         </div>
       </div>

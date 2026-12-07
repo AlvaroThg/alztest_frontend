@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s · alztest",
   },
   description:
-    "Una prueba de lenguaje de 90 segundos, desde tu casa. Describí una imagen y recibí gratis un semáforo sobre tu memoria. No es un diagnóstico: es un primer paso.",
+    "Una prueba de lenguaje de 90 segundos, desde tu casa. Describe una imagen y recibe gratis un semáforo sobre tu memoria. No es un diagnóstico: es un primer paso.",
   openGraph: {
     title: "alztest · Saberlo a tiempo",
     description: "Prueba de lenguaje de 90 segundos, gratis y desde tu casa.",

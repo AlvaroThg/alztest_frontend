@@ -40,9 +40,9 @@ export function DescribeStep({ onBack, onSubmit }: Props) {
 
   return (
     <div className="animate-rise">
-      <h1 className="text-display">Contá lo que ves</h1>
+      <h1 className="text-display">Cuenta lo que ves</h1>
       <p className="mt-4 text-lead text-ink-soft">
-        Mirá la imagen con calma y describí todo lo que pasa, como si se lo contaras a alguien que no la ve.
+        Mira la imagen con calma y describe todo lo que pasa, como si se lo contaras a alguien que no la ve.
       </p>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[1.25fr_1fr]">
@@ -67,7 +67,7 @@ export function DescribeStep({ onBack, onSubmit }: Props) {
         </figure>
 
         <div>
-          <div role="tablist" aria-label="Cómo querés responder" className="grid grid-cols-2 gap-1 rounded-full bg-tint p-1">
+          <div role="tablist" aria-label="Cómo quieres responder" className="grid grid-cols-2 gap-1 rounded-full bg-tint p-1">
             {(
               [
                 { value: "audio", label: "Hablar", icon: Mic },
@@ -111,7 +111,7 @@ export function DescribeStep({ onBack, onSubmit }: Props) {
                 />
                 <p className="mt-2 text-base text-ink-soft" aria-live="polite">
                   {words} {words === 1 ? "palabra" : "palabras"}
-                  {words < MINIMUM_WORDS && ` · escribí al menos ${MINIMUM_WORDS}`}
+                  {words < MINIMUM_WORDS && ` · escribe al menos ${MINIMUM_WORDS}`}
                 </p>
               </div>
             )}

@@ -22,7 +22,7 @@ export function ResultPreview() {
           </span>
           <div>
             <p className="text-title">Sin señales de alerta</p>
-            <p className="text-base text-ink-soft">Repetila en 6 meses.</p>
+            <p className="text-base text-ink-soft">Repítela en 6 meses.</p>
           </div>
         </div>
 

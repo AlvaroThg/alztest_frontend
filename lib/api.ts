@@ -59,7 +59,7 @@ async function sendJson<T>(method: "POST" | "PUT", path: string, body: unknown, 
       body: JSON.stringify(body),
     });
   } catch {
-    throw new FriendlyError("No pudimos conectarnos. Revisá tu internet y probá de nuevo.");
+    throw new FriendlyError("No pudimos conectarnos. Revisa tu internet y prueba de nuevo.");
   }
   return readResponse<T>(response);
 }
@@ -97,7 +97,7 @@ async function readResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
     // La API ya devuelve mensajes en lenguaje simple en "detail".
     const detail = typeof body?.detail === "string" ? body.detail : null;
-    throw new FriendlyError(detail ?? "Algo no salió bien. Probá de nuevo en un momento.", response.status);
+    throw new FriendlyError(detail ?? "Algo no salió bien. Prueba de nuevo en un momento.", response.status);
   }
   return body as T;
 }

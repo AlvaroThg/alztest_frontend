@@ -17,9 +17,9 @@ export const RISK_COPY: Record<RiskLevel, RiskCopy> = {
     title: "Sin señales de alerta",
     summary: "Tu forma de describir la imagen no muestra señales que pidan una consulta por ahora.",
     nextSteps: [
-      "Seguí con tu rutina: leer, conversar y moverte cuidan tu memoria.",
-      "Repetí la prueba en 6 meses para ver cómo seguís.",
-      "Si notás cambios antes, hacela de nuevo cuando quieras.",
+      "Sigue con tu rutina: leer, conversar y moverte cuidan tu memoria.",
+      "Repite la prueba en 6 meses para ver cómo sigues.",
+      "Si notas cambios antes, hazla de nuevo cuando quieras.",
     ],
     dotClass: "bg-ok",
     haloClass: "bg-ok/25",
@@ -28,8 +28,8 @@ export const RISK_COPY: Record<RiskLevel, RiskCopy> = {
     title: "Señales a observar",
     summary: "Encontramos algunas señales en tu forma de hablar. No es motivo de alarma, pero conviene prestarles atención.",
     nextSteps: [
-      "Repetí la prueba en unas semanas, en un momento tranquilo.",
-      "Si los olvidos te preocupan, comentalo en tu próxima consulta médica.",
+      "Repite la prueba en unas semanas, en un momento tranquilo.",
+      "Si los olvidos te preocupan, coméntalo en tu próxima consulta médica.",
       "El informe para tu médico te ayuda a llevar algo concreto.",
     ],
     dotClass: "bg-warn",
@@ -40,9 +40,9 @@ export const RISK_COPY: Record<RiskLevel, RiskCopy> = {
     summary:
       "Encontramos varias señales en tu forma de hablar. No es un diagnóstico: es una buena razón para hablar con un profesional.",
     nextSteps: [
-      "Pedí una consulta con tu médico de cabecera, un neurólogo o un geriatra.",
-      "Llevá el informe: le muestra al médico qué señales encontramos.",
-      "Si podés, andá a la consulta con alguien de confianza.",
+      "Pide una consulta con tu médico de cabecera, un neurólogo o un geriatra.",
+      "Lleva el informe: le muestra al médico qué señales encontramos.",
+      "Si puedes, ve a la consulta con alguien de confianza.",
     ],
     dotClass: "bg-risk",
     haloClass: "bg-risk/25",

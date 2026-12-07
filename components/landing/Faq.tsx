@@ -13,22 +13,22 @@ const QUESTIONS = [
   {
     question: "¿Cómo funciona la inteligencia artificial?",
     answer:
-      "Tu descripción se convierte en texto y medimos nueve señales del lenguaje: variedad de palabras, dudas, repeticiones, palabras vagas, cuántos detalles de la imagen nombrás, entre otras. Un modelo aprendió qué combinación de esas señales aparece con más frecuencia cuando hay deterioro cognitivo.",
+      "Tu descripción se convierte en texto y medimos nueve señales del lenguaje: variedad de palabras, dudas, repeticiones, palabras vagas, cuántos detalles de la imagen nombras, entre otras. Un modelo aprendió qué combinación de esas señales aparece con más frecuencia cuando hay deterioro cognitivo.",
   },
   {
     question: "¿Y si el resultado se equivoca?",
     answer:
-      "Puede pasar, como con cualquier prueba de cribado. Por eso el semáforo nunca dice que tenés algo: dice si vale la pena consultar. Si hay cansancio, nervios o ruido alrededor, repetila otro día.",
+      "Puede pasar, como con cualquier prueba de cribado. Por eso el semáforo nunca dice que tienes algo: dice si vale la pena consultar. Si hay cansancio, nervios o ruido alrededor, repítela otro día.",
   },
   {
     question: "Me salió rojo. ¿Qué hago?",
     answer:
-      "Respirá: no es un diagnóstico. Pedí una consulta con tu médico de cabecera, un neurólogo o un geriatra, y si podés, llevá el informe. Muchas causas de olvidos se tratan: lo importante es saberlo a tiempo.",
+      "Respira: no es un diagnóstico. Pide una consulta con tu médico de cabecera, un neurólogo o un geriatra, y si puedes, lleva el informe. Muchas causas de olvidos se tratan: lo importante es saberlo a tiempo.",
   },
   {
     question: "¿Puedo hacer la prueba por un familiar?",
     answer:
-      "Sí, pero la tiene que hacer la persona: es su voz la que analizamos. Podés acompañarla, ayudarla con el celular y leer el resultado juntos.",
+      "Sí, pero la tiene que hacer la persona: es su voz la que analizamos. Puedes acompañarla, ayudarla con el celular y leer el resultado juntos.",
   },
   {
     question: "¿Cuánto cuesta?",
@@ -36,12 +36,12 @@ const QUESTIONS = [
   },
   {
     question: "¿Cada cuánto conviene repetirla?",
-    answer: "Cada 6 meses, o antes si notás cambios. Repetirla ayuda a ver si algo cambió con el tiempo.",
+    answer: "Cada 6 meses, o antes si notas cambios. Repetirla ayuda a ver si algo cambió con el tiempo.",
   },
   {
     question: "¿Con qué datos aprendió el modelo?",
     answer:
-      "alztest está en etapa piloto. Las señales que mide vienen de décadas de investigación sobre el lenguaje y el deterioro cognitivo, en especial con la lámina Cookie Theft. El modelo de esta versión se entrenó con ejemplos de práctica construidos a partir de esa investigación y ajustados para parecerse a lo publicado. Lo vamos a reentrenar con datos reales: por eso, si aceptás, guardamos el texto de tu descripción (nunca el audio).",
+      "alztest está en etapa piloto. Las señales que mide vienen de décadas de investigación sobre el lenguaje y el deterioro cognitivo, en especial con la lámina Cookie Theft. El modelo de esta versión se entrenó con ejemplos de práctica construidos a partir de esa investigación y ajustados para parecerse a lo publicado. Lo vamos a reentrenar con datos reales: por eso, si aceptas, guardamos el texto de tu descripción (nunca el audio).",
   },
 ];
 

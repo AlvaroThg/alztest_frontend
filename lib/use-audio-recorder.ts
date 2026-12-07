@@ -57,7 +57,7 @@ export function useAudioRecorder() {
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      setError("No pudimos usar el micrófono. Revisá que el navegador tenga permiso, o escribí tu descripción.");
+      setError("No pudimos usar el micrófono. Revisa que el navegador tenga permiso, o escribe tu descripción.");
       return;
     }
 

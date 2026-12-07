@@ -5,9 +5,9 @@ import { Section } from "@/components/ui/Section";
 
 const BARRIERS = [
   { problem: "Consultar cuesta", answer: "El semáforo es gratis. Sin tarjeta y sin registrarte." },
-  { problem: "Hay que esperar", answer: "Tu resultado aparece en el momento, apenas terminás.", note: true },
-  { problem: "No sabés a quién ir", answer: "El resultado te dice qué conviene hacer, y el informe lo lee tu médico." },
-  { problem: "Da vergüenza", answer: "Lo hacés a solas, desde tu casa, cuando quieras." },
+  { problem: "Hay que esperar", answer: "Tu resultado aparece en el momento, apenas terminas.", note: true },
+  { problem: "No sabes a quién ir", answer: "El resultado te dice qué conviene hacer, y el informe lo lee tu médico." },
+  { problem: "Da vergüenza", answer: "Lo haces a solas, desde tu casa, cuando quieras." },
 ];
 
 export function WhyNow() {
@@ -15,7 +15,7 @@ export function WhyNow() {
     <Section
       eyebrow="¿Te pasó?"
       title="Se te trabó una palabra. La tenías ahí, y no salía."
-      intro="Le pasa a casi todos, y la mayoría de las veces es normal. Pero quedarse con la duda no ayuda: consultar cuesta, hay que esperar y muchas veces no sabés por dónde empezar."
+      intro="Le pasa a casi todos, y la mayoría de las veces es normal. Pero quedarse con la duda no ayuda: consultar cuesta, hay que esperar y muchas veces no sabes por dónde empezar."
     >
       <ul className="mt-14 grid gap-5 sm:grid-cols-2">
         {BARRIERS.map((item) => (

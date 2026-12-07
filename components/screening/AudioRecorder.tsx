@@ -46,7 +46,7 @@ export function AudioRecorder({ recorder }: { recorder: Recorder }) {
   if (status === "recorded" && recording) {
     return (
       <div className="rounded-lg bg-tint p-6">
-        <p className="text-lg font-bold">¡Listo! Escuchá tu grabación si querés.</p>
+        <p className="text-lg font-bold">¡Listo! Escucha tu grabación si quieres.</p>
         <audio controls src={recording.url} className="mt-4 w-full" />
         <Button variant="secondary" onClick={reset} className="mt-4">
           <RotateCcw className="size-5" aria-hidden />
@@ -88,14 +88,14 @@ export function AudioRecorder({ recorder }: { recorder: Recorder }) {
             <p className="text-3xl font-extrabold tabular-nums">{formatClock(seconds)}</p>
             <p className="mt-1 text-base text-ink-soft">
               {reachedTarget
-                ? "¡Muy bien! Podés terminar cuando quieras."
-                : "Te escuchamos. Contá todo lo que veas, sin apuro."}
+                ? "¡Muy bien! Puedes terminar cuando quieras."
+                : "Te escuchamos. Cuenta todo lo que veas, sin apuro."}
             </p>
           </>
         ) : (
           <>
-            <p className="text-lg font-bold">Tocá el micrófono para empezar</p>
-            <p className="mt-1 text-base text-ink-soft">Hablá unos 90 segundos y tocá el cuadrado para terminar.</p>
+            <p className="text-lg font-bold">Toca el micrófono para empezar</p>
+            <p className="mt-1 text-base text-ink-soft">Habla unos 90 segundos y toca el cuadrado para terminar.</p>
           </>
         )}
       </div>
@@ -109,7 +109,7 @@ export function AudioRecorder({ recorder }: { recorder: Recorder }) {
       {status === "idle" && (
         <label className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-base font-semibold text-ink-soft underline-offset-4 hover:underline">
           <Upload className="size-4" aria-hidden />
-          o subí un archivo de audio
+          o sube un archivo de audio
           <input
             type="file"
             accept="audio/*"

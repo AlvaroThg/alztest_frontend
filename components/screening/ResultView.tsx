@@ -74,7 +74,7 @@ export function ResultView({ result, whatsappNumber, onRestart }: Props) {
       {/* 3. Qué hacer ahora */}
       <section className="mt-10" aria-labelledby="next-title">
         <h2 id="next-title" className="text-headline">
-          Qué podés hacer ahora
+          Qué puedes hacer ahora
         </h2>
         <ol className="mt-5 space-y-3">
           {copy.nextSteps.map((step, index) => (
@@ -131,8 +131,8 @@ export function ResultView({ result, whatsappNumber, onRestart }: Props) {
       {/* 5. Compartir (acción C2/F3 del plan) */}
       <section className="mt-10 flex flex-col gap-4 rounded-xl border border-line p-7 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-title">Contáselo a alguien de confianza</p>
-          <p className="text-base text-ink-soft">Conversarlo ayuda. Vos elegís a quién y qué mandar.</p>
+          <p className="text-title">Cuéntaselo a alguien de confianza</p>
+          <p className="text-base text-ink-soft">Conversarlo ayuda. Tú eliges a quién y qué enviar.</p>
         </div>
         <a
           href={shareLink(familyMessage)}
@@ -148,7 +148,7 @@ export function ResultView({ result, whatsappNumber, onRestart }: Props) {
       {result.model_is_demo && (
         <p className="mt-8 flex items-start gap-3 rounded-md bg-tint p-5 text-base text-ink-soft">
           <Info className="mt-0.5 size-5 shrink-0" aria-hidden />
-          alztest está en etapa piloto: el modelo todavía se está ajustando con datos reales. Tomá este resultado como
+          alztest está en etapa piloto: el modelo todavía se está ajustando con datos reales. Toma este resultado como
           una orientación.
         </p>
       )}

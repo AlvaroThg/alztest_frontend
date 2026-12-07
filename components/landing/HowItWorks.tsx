@@ -5,17 +5,17 @@ import { Section } from "@/components/ui/Section";
 const STEPS = [
   {
     icon: UserRound,
-    title: "Contanos tu edad",
+    title: "Cuéntanos tu edad",
     text: "Solo tu edad y tu sexo. Sin nombre, sin correo y sin crear una cuenta.",
   },
   {
     icon: ImageIcon,
-    title: "Describí una imagen",
-    text: "Mirás una escena de cocina y contás todo lo que ves, hablando o escribiendo, durante unos 90 segundos.",
+    title: "Describe una imagen",
+    text: "Miras una escena de cocina y cuentas todo lo que ves, hablando o escribiendo, durante unos 90 segundos.",
   },
   {
     icon: MessageSquareText,
-    title: "Mirá tu semáforo",
+    title: "Mira tu semáforo",
     text: "Ves tu resultado explicado en palabras simples, con lo que conviene hacer después.",
   },
 ];
@@ -25,7 +25,7 @@ const WHAT_WE_LISTEN = [
   {
     icon: Shapes,
     title: "Variedad de palabras",
-    text: "Si usás palabras distintas o repetís siempre las mismas.",
+    text: "Si usas palabras distintas o repites siempre las mismas.",
   },
   {
     icon: Waves,
@@ -35,7 +35,7 @@ const WHAT_WE_LISTEN = [
   {
     icon: Eye,
     title: "Detalles de la imagen",
-    text: "Cuántas cosas de la escena nombrás, y con qué precisión.",
+    text: "Cuántas cosas de la escena nombras, y con qué precisión.",
   },
 ];
 
@@ -70,7 +70,7 @@ export function HowItWorks() {
             <p className="text-eyebrow text-ink-soft">Qué escucha alztest</p>
             <h3 className="mt-3 text-headline">No importa qué tan lindo lo cuentes.</h3>
             <p className="mt-4 text-ink-soft">
-              Una inteligencia artificial mide cómo usás el lenguaje. No juzga si tu descripción está bien o mal.
+              Una inteligencia artificial mide cómo usas el lenguaje. No juzga si tu descripción está bien o mal.
             </p>
           </div>
           <ul className="grid gap-6 sm:grid-cols-3">

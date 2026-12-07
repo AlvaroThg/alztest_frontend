@@ -11,7 +11,7 @@ export function FinalCta() {
         <div className="relative max-w-xl">
           <h2 className="text-display">Que nadie llegue tarde a saberlo.</h2>
           <p className="mt-5 text-lead text-on-brand-soft">
-            Son 90 segundos. Hacelo cuando quieras, desde tu casa. Y si el resultado te da tranquilidad, mejor todavía.
+            Son 90 segundos. Hazlo cuando quieras, desde tu casa. Y si el resultado te da tranquilidad, mejor todavía.
           </p>
           <ButtonLink href="/prueba" variant="inverted" size="lg" className="mt-9">
             Hacer la prueba gratis

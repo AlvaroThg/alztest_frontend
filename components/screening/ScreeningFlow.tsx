@@ -52,7 +52,7 @@ export function ScreeningFlow({ whatsappNumber }: { whatsappNumber: string }) {
       goTo("result");
     } catch (caught) {
       const friendly = caught instanceof FriendlyError;
-      setError(friendly ? caught.message : "Algo no salió bien. Probá de nuevo en un momento.");
+      setError(friendly ? caught.message : "Algo no salió bien. Prueba de nuevo en un momento.");
       setCanRetry(friendly ? caught.isTemporary : true);
       goTo("describe");
     }

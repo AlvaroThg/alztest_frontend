@@ -1,4 +1,4 @@
-const STEP_NAMES = ["Sobre vos", "La imagen", "Tu resultado"];
+const STEP_NAMES = ["Sobre ti", "La imagen", "Tu resultado"];
 
 /** "Paso 2 de 3" con una barra: la persona siempre sabe cuánto falta. */
 export function StepProgress({ current }: { current: 1 | 2 | 3 }) {

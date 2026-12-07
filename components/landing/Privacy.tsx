@@ -10,11 +10,11 @@ const PROMISES = [
   {
     icon: EyeOff,
     title: "No guardamos tu voz",
-    text: "Tu grabación solo se usa para pasarla a texto y se descarta. El texto de lo que dijiste se guarda únicamente si marcás que estás de acuerdo, para mejorar alztest.",
+    text: "Tu grabación solo se usa para pasarla a texto y se descarta. El texto de lo que dijiste se guarda únicamente si marcas que estás de acuerdo, para mejorar alztest.",
   },
   {
     icon: UserX,
-    title: "No sabemos quién sos",
+    title: "No sabemos quién eres",
     text: "No pedimos nombre, correo ni teléfono. Guardamos el color del resultado, las señales medidas, tu edad y tu sexo, para estadísticas.",
   },
   {

@@ -23,7 +23,7 @@ export function Hero() {
           </p>
           <h1 className="mt-6 text-hero">Saberlo a tiempo.</h1>
           <p className="mt-6 max-w-xl text-lead text-on-brand-soft">
-            Describí una imagen con tu voz durante 90 segundos. Analizamos cómo usás el lenguaje y te mostramos al
+            Describe una imagen con tu voz durante 90 segundos. Analizamos cómo usas el lenguaje y te mostramos al
             instante un semáforo claro sobre tu memoria.
           </p>
 

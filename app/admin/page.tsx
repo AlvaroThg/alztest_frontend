@@ -263,8 +263,8 @@ function Dashboard({ token, onSignOut }: { token: string; onSignOut: () => void 
           <div>
             <h2 className="text-title">Datos para reentrenar</h2>
             <p className="max-w-2xl text-base text-ink-soft">
-              Solo se guarda el texto de quien marcó la casilla de consentimiento. Etiquetá cada prueba abriéndola en el
-              historial y exportá el dataset para entrenar con <code className="font-mono">training/train_model.py</code>.
+              Solo se guarda el texto de quien marcó la casilla de consentimiento. Etiqueta cada prueba abriéndola en el
+              historial y exporta el dataset para entrenar con <code className="font-mono">training/train_model.py</code>.
             </p>
           </div>
           <Button variant="secondary" onClick={exportDataset} disabled={!summary?.labeled}>
@@ -589,7 +589,7 @@ function ScreeningDetailPanel({ fetchDetail, authorization, featureLabels, onCha
             className="mt-1 block h-12 w-full rounded-md border-2 border-line bg-paper px-3 text-base"
           />
           <span className="mt-1 block text-sm font-normal text-ink-soft">
-            Usá el mismo apodo en todas las pruebas de una persona: así no quedan repartidas entre entrenamiento y
+            Usa el mismo apodo en todas las pruebas de una persona: así no quedan repartidas entre entrenamiento y
             prueba final.
           </span>
         </label>

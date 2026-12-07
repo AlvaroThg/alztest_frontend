@@ -5,7 +5,7 @@ import { ScreeningFlow } from "@/components/screening/ScreeningFlow";
 
 export const metadata: Metadata = {
   title: "Hacer la prueba",
-  description: "Describí una imagen durante 90 segundos y recibí tu semáforo gratis.",
+  description: "Describe una imagen durante 90 segundos y recibe tu semáforo gratis.",
 };
 
 export default async function ScreeningPage() {

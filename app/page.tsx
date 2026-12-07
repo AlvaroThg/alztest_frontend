@@ -8,7 +8,7 @@ import { TrafficLights } from "@/components/landing/TrafficLights";
 import { WhyNow } from "@/components/landing/WhyNow";
 
 // Página de inicio. Orden pensado como un recorrido:
-// promesa → por qué ahora → cómo funciona → qué recibís → informe → confianza → dudas → acción.
+// promesa → por qué ahora → cómo funciona → qué recibes → informe → confianza → dudas → acción.
 export default function HomePage() {
   return (
     <>

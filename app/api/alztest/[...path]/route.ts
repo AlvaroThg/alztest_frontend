@@ -82,8 +82,8 @@ async function forward(request: NextRequest, { params }: RouteParams) {
     return NextResponse.json(
       {
         detail: timedOut
-          ? "El análisis está tardando más de lo normal. Probá de nuevo en un momento."
-          : "No pudimos conectar con alztest. Probá de nuevo en un momento.",
+          ? "El análisis está tardando más de lo normal. Prueba de nuevo en un momento."
+          : "No pudimos conectar con alztest. Prueba de nuevo en un momento.",
       },
       { status: timedOut ? 504 : 502 },
     );
